@@ -1,0 +1,2955 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="theme-color" content="#7A1C24" />
+  <title>Liturgi St. Andreas Rasul, Marga Agung</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            burgundy: { DEFAULT: '#7A1C24', dark: '#581118', light: '#9E2A34', soft: '#F9ECEE' },
+            liturgyGold: { DEFAULT: '#C59B27', dark: '#9A7414', light: '#E3C565', soft: '#FBF5E4' },
+            parchment: '#FAF7F0',
+            parchmentDark: '#F0E9DA',
+            charcoal: '#231F20'
+          },
+          fontFamily: {
+            sacred: ['Cinzel', 'Georgia', 'serif'],
+            sans: ['Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif']
+          },
+          boxShadow: {
+            card: '0 4px 20px -2px rgba(122, 28, 36, 0.08), 0 2px 6px -1px rgba(35, 31, 32, 0.04)',
+            floating: '0 -4px 18px rgba(35, 31, 32, 0.08)'
+          }
+        }
+      }
+    };
+  </script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    body {
+      background-color: #FAF7F0;
+      color: #231F20;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .font-sacred { font-family: 'Cinzel', Georgia, serif; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes spinSlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    .spin-icon { animation: spinSlow 1s linear infinite; }
+    .safe-bottom { padding-bottom: max(0.5rem, env(safe-area-inset-bottom)); }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-parchment text-charcoal selection:bg-burgundy selection:text-parchment">
+
+  <!-- HEADER -->
+  <header class="sticky top-0 z-40 bg-burgundy text-parchment shadow-md border-b border-liturgyGold/40">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <button onclick="navigateTo('beranda')" class="flex items-center gap-2.5 sm:gap-3 text-left group min-w-0">
+        <div id="headerLogoContainer" class="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-parchment border-2 border-liturgyGold shadow-sm overflow-hidden shrink-0 flex items-center justify-center"></div>
+        <div class="min-w-0">
+          <span class="block text-[10px] sm:text-[11px] uppercase tracking-widest text-liturgyGold-light font-bold truncate">Portal Liturgi Katolik</span>
+          <h1 id="headerParishTitle" class="font-sacred font-bold text-xs sm:text-base md:text-lg text-parchment leading-tight truncate group-hover:text-liturgyGold-light transition-colors">
+            Liturgi St. Andreas Rasul, Marga Agung
+          </h1>
+        </div>
+      </button>
+
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <div class="hidden lg:flex items-center gap-1.5 px-3 py-1 rounded-full bg-burgundy-dark/80 border border-liturgyGold/30 text-[11px] text-parchment/90">
+          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          <span id="headerUpdateText">Update: Hari ini</span>
+        </div>
+
+        <button onclick="syncFromGoogleSheet(true)" title="Perbarui Data Liturgi"
+          class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-burgundy-dark hover:bg-burgundy-light active:scale-95 border border-liturgyGold/35 text-xs font-semibold text-parchment transition-all">
+          <i id="syncIcon" data-lucide="refresh-cw" class="w-3.5 h-3.5 text-liturgyGold-light"></i>
+          <span class="hidden sm:inline">Perbarui</span>
+        </button>
+
+        <button onclick="navigateTo('admin')"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-liturgyGold hover:bg-liturgyGold-light active:scale-95 text-burgundy-dark text-xs font-bold shadow-sm transition-all">
+          <i data-lucide="shield-check" class="w-4 h-4"></i>
+          <span id="headerAdminLabel">Admin</span>
+        </button>
+      </div>
+    </div>
+
+    <nav class="hidden md:block bg-burgundy-dark/95 border-t border-liturgyGold/20">
+      <div id="desktopNavList" class="max-w-7xl mx-auto px-6 flex items-center gap-1 overflow-x-auto no-scrollbar py-1.5"></div>
+    </nav>
+  </header>
+
+  <!-- KONTEN UTAMA -->
+  <main id="appMain" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 pt-4 sm:pt-6 pb-24 md:pb-12">
+    <div id="initialLoader" class="flex flex-col items-center justify-center py-20 text-center space-y-3">
+      <div class="w-12 h-12 rounded-full border-4 border-burgundy/20 border-t-burgundy animate-spin"></div>
+      <p class="font-sacred font-bold text-burgundy text-sm">Memuat Liturgi St. Andreas Rasul, Marga Agung...</p>
+    </div>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="hidden md:block bg-burgundy-dark text-parchment/85 border-t border-liturgyGold/30 mt-auto">
+    <div class="max-w-7xl mx-auto px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
+      <div class="flex items-center gap-3">
+        <div id="footerLogoContainer" class="w-10 h-10 rounded-full bg-parchment border border-liturgyGold overflow-hidden shrink-0 flex items-center justify-center"></div>
+        <div>
+          <div id="footerParishName" class="font-sacred font-bold text-sm text-liturgyGold-light">Liturgi St. Andreas Rasul, Marga Agung</div>
+          <div id="footerParishAddress" class="text-parchment/70">Gereja Katolik St. Andreas Rasul — Marga Agung • Seksi Liturgi &amp; Sekretariat Paroki</div>
+        </div>
+      </div>
+      <div class="text-right space-y-0.5">
+        <div id="footerUpdateInfo" class="text-liturgyGold-light font-semibold">Update: Hari ini</div>
+        <div class="text-parchment/60">Selaras Kalender Liturgi KWI &amp; Daftar Mazmur Edisi Baru</div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- MOBILE BOTTOM NAV -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-liturgyGold/30 shadow-floating safe-bottom">
+    <div id="mobileBottomNav" class="grid grid-cols-5 gap-0.5 px-1 pt-1.5 pb-1"></div>
+  </nav>
+
+  <!-- MOBILE MORE DRAWER -->
+  <div id="mobileMoreDrawer" class="fixed inset-0 z-50 hidden">
+    <div onclick="toggleMobileDrawer(false)" class="absolute inset-0 bg-charcoal/60"></div>
+    <div class="absolute bottom-0 inset-x-0 bg-parchment rounded-t-3xl border-t-2 border-liturgyGold p-5 pb-8 shadow-2xl max-h-[82vh] overflow-y-auto space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="font-sacred font-bold text-base text-burgundy">Menu Liturgi &amp; Layanan</h3>
+          <p class="text-[11px] text-charcoal/65">Pilih layanan informasi umat paroki</p>
+        </div>
+        <button onclick="toggleMobileDrawer(false)" class="p-2 rounded-xl bg-white border border-charcoal/15 text-charcoal">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="mobileDrawerGrid" class="grid grid-cols-2 gap-2.5"></div>
+    </div>
+  </div>
+
+  <!-- MODAL GLOBAL -->
+  <div id="globalModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-5">
+    <div onclick="closeModal()" class="absolute inset-0 bg-charcoal/65"></div>
+    <div id="globalModalPanel" class="relative w-full sm:max-w-2xl bg-parchment rounded-3xl border-2 border-liturgyGold/60 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="bg-burgundy text-parchment px-5 py-4 flex items-start justify-between gap-3 border-b border-liturgyGold/40">
+        <div class="min-w-0">
+          <h3 id="modalTitle" class="font-sacred font-bold text-base sm:text-lg text-liturgyGold-light leading-snug">Judul</h3>
+          <p id="modalSubtitle" class="text-xs text-parchment/80 mt-0.5 truncate"></p>
+        </div>
+        <button onclick="closeModal()" class="p-1.5 rounded-xl bg-burgundy-dark hover:bg-burgundy-light text-parchment shrink-0">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="modalBody" class="p-4 sm:p-5 overflow-y-auto flex-1 space-y-4"></div>
+      <div id="modalFooter" class="px-4 sm:px-5 py-3 bg-parchmentDark/80 border-t border-charcoal/10 flex flex-wrap items-center justify-end gap-2"></div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toastContainer" class="fixed top-20 right-3 sm:right-6 z-50 flex flex-col gap-2 pointer-events-none max-w-sm w-[calc(100%-1.5rem)]"></div>
+
+  <script>
+    /* ==========================================================================
+     * 1. KONFIGURASI TERTANAM (PERMANEN LINTAS BROWSER & SEMUA PERANGKAT HP)
+     * ========================================================================== */
+    const STORAGE_KEY = 'st_andreas_liturgi_portal_v5';
+    const GH_PUBLISH_KEY = 'st_andreas_gh_publish_cfg_v1';
+
+    /* __EMBEDDED_STATE_START__ */
+    const EMBEDDED_STATE = null;
+    /* __EMBEDDED_STATE_END__ */
+
+    const DEFAULT_CONFIG = {
+      parishName: 'Liturgi St. Andreas Rasul, Marga Agung',
+      parishMotto: 'Beriman Teguh, Bersaudara dalam Ekaristi',
+      parishAddress: 'Gereja Katolik St. Andreas Rasul — Marga Agung • Seksi Liturgi & Sekretariat Paroki',
+      logoUrl: '',
+      sheetId: '1L-Z4IPB1afyZ_U2CKTWrRJl19JMvTe1v',
+      gid: '211662047',
+      appsScriptUrl: '',
+      adminUser: 'admin',
+      adminPass: 'liturgi2027',
+      menus: {
+        beranda: true,
+        kalender: true,
+        lagu: true,
+        dokumen: true,
+        warta: true,
+        misa: true
+      },
+      routineMasses: [
+        { id: 'm1', hari: 'Sabtu (Misa Sore)', waktu: '17.30 WIB', jenis: 'Misa Mingguan Antisipasi', catatan: 'Gereja Paroki St. Andreas Rasul' },
+        { id: 'm2', hari: 'Minggu (Misa Pagi I)', waktu: '06.30 WIB', jenis: 'Misa Hari Minggu Umum', catatan: 'Gereja Paroki St. Andreas Rasul' },
+        { id: 'm3', hari: 'Minggu (Misa Pagi II)', waktu: '08.30 WIB', jenis: 'Misa Hari Minggu & Anak (BIA)', catatan: 'Diiringi Koor Lingkungan / Kategorial' },
+        { id: 'm4', hari: 'Minggu (Misa Sore)', waktu: '17.00 WIB', jenis: 'Misa Orang Muda & Umum', catatan: 'Gereja Paroki St. Andreas Rasul' },
+        { id: 'm5', hari: 'Senin – Sabtu', waktu: '05.30 WIB', jenis: 'Misa Harian Pagi', catatan: 'Kapel Adorasi / Gereja Utama' },
+        { id: 'm6', hari: 'Jumat Pertama', waktu: '18.00 WIB', jenis: 'Misa Jumat Pertama & Adorasi Sakramen Mahakudus', catatan: 'Diawali Pengakuan Dosa pukul 17.00 WIB' }
+      ],
+      extraLinks: [
+        { id: 'l1', label: 'Iman Katolik — Kalender & Bacaan', url: 'https://www.imankatolik.or.id', active: true },
+        { id: 'l2', label: 'Komisi Liturgi KWI', url: 'https://www.kawali.org', active: true }
+      ]
+    };
+
+    const INITIAL_CALENDAR = [
+      {
+        no: 1, tanggal: '29 November 2026', hari: 'Minggu',
+        perayaan: 'Hari Minggu Adven I (Awal Tahun Liturgi)', masa: 'Masa Adven', tingkat: 'Hari Minggu', warna: 'Ungu',
+        bacaan1: 'Yes 63:16b-17,19b; 64:2b-7', mazmurLama: 'Mzm 80:2ac,3b,15-16,18-19 (R: 4)', mazmurBaru: 'Mzm 80:2ac,3b,15-16,18-19 (R: 4)',
+        bacaan2: '1Kor 1:3-9', injil: 'Mrk 13:33-37', statusJadwal: 'Terjadwal',
+        lektor: 'Bpk. Antonius Budi & Ibu Maria Goretti', pemazmur: 'Sdri. Clara Anastasia', organis: 'Sdr. Yohanes Dimas',
+        kolektan: 'Lingkungan St. Petrus', koor: 'PS. Santa Cecilia', misdinar: 'Kelompok A (Riko, Kevin, Vania, Bella)',
+        romo: 'RD. FX. Hendrawan, Pr', prodiakon: 'Tim Prodiakon Wilayah I', parkir: 'OMK & Seksi Keamanan',
+        keterangan: 'Penyalaan Lilin Adven I (Harapan) • Pukul 08.30 WIB'
+      },
+      {
+        no: 2, tanggal: '06 December 2026', hari: 'Minggu',
+        perayaan: 'Hari Minggu Adven II', masa: 'Masa Adven', tingkat: 'Hari Minggu', warna: 'Ungu',
+        bacaan1: 'Yes 40:1-5,9-11', mazmurLama: 'Mzm 85:9ab-10,11-12,13-14 (R: 8)', mazmurBaru: 'Mzm 85:9ab-10,11-12,13-14 (R: 8)',
+        bacaan2: '2Ptr 3:8-14', injil: 'Mrk 1:1-8', statusJadwal: 'Terjadwal',
+        lektor: 'Ibu Veronica Sari & Sdr. Stefanus', pemazmur: 'Bpk. Lukas Hartono', organis: 'Ibu Agnes Wijaya',
+        kolektan: 'Lingkungan St. Paulus', koor: 'PS. Vox Angelica', misdinar: 'Kelompok B (Dio, Mikael, Tessa, Nadin)',
+        romo: 'RD. Yohanes Baptista, Pr', prodiakon: 'Tim Prodiakon Wilayah II', parkir: 'Sie Keamanan Paroki',
+        keterangan: 'Penyalaan Lilin Adven II (Pertobatan)'
+      },
+      {
+        no: 3, tanggal: '08 December 2026', hari: 'Selasa',
+        perayaan: 'Hari Raya Santa Perawan Maria Dikandung Tanpa Noda', masa: 'Masa Adven', tingkat: 'Hari Raya', warna: 'Putih',
+        bacaan1: 'Kej 3:9-15,20', mazmurLama: 'Mzm 98:1,2-3ab,3cd-4 (R: 1a)', mazmurBaru: 'Mzm 98:1,2-3ab,3cd-4 (R: 1a)',
+        bacaan2: 'Ef 1:3-6,11-12', injil: 'Luk 1:26-38', statusJadwal: 'Terjadwal',
+        lektor: 'Ibu Cecilia Endang', pemazmur: 'Sdri. Brigita Putri', organis: 'Sdr. Yohanes Dimas',
+        kolektan: 'Legio Mariae Presidium Ratu Para Rasul', koor: 'PS. Legio Mariae', misdinar: 'Kelompok C',
+        romo: 'RD. FX. Hendrawan, Pr', prodiakon: 'Tim Prodiakon Harian', parkir: 'Keamanan Paroki',
+        keterangan: 'Misa Konselebrasi Pukul 18.00 WIB'
+      },
+      {
+        no: 4, tanggal: '13 December 2026', hari: 'Minggu',
+        perayaan: 'Hari Minggu Adven III (Gaudete)', masa: 'Masa Adven', tingkat: 'Hari Minggu', warna: 'Merah Muda',
+        bacaan1: 'Yes 61:1-2a,10-11', mazmurLama: 'Kidung Maria Luk 1:46-50,53-54 (R: Yes 61:10b)', mazmurBaru: 'Kidung Maria Luk 1:46-50,53-54 (R: Yes 61:10b)',
+        bacaan2: '1Tes 5:16-24', injil: 'Yoh 1:6-8,19-28', statusJadwal: 'Terjadwal',
+        lektor: 'Bpk. Ignasius Widodo & Sdri. Monica', pemazmur: 'Ibu Theresia Liana', organis: 'Ibu Agnes Wijaya',
+        kolektan: 'Lingkungan St. Andreas', koor: 'PS. Soli Deo', misdinar: 'Kelompok A',
+        romo: 'RD. FX. Hendrawan, Pr', prodiakon: 'Tim Prodiakon Wilayah III', parkir: 'OMK St. Andreas',
+        keterangan: 'Minggu Sukacita (Gaudete) — Kasula Merah Muda'
+      },
+      {
+        no: 5, tanggal: '20 December 2026', hari: 'Minggu',
+        perayaan: 'Hari Minggu Adven IV', masa: 'Masa Adven', tingkat: 'Hari Minggu', warna: 'Ungu',
+        bacaan1: '2Sam 7:1-5,8b-12,14a,16', mazmurLama: 'Mzm 89:2-3,4-5,27,29 (R: 2a)', mazmurBaru: 'Mzm 89:2-3,4-5,27,29 (R: 2a)',
+        bacaan2: 'Rm 16:25-27', injil: 'Luk 1:26-38', statusJadwal: 'Belum Terjadwal',
+        lektor: '', pemazmur: '', organis: '', kolektan: '', koor: '', misdinar: '', romo: '', prodiakon: '', parkir: '',
+        keterangan: 'Persiapan Menjelang Hari Raya Natal'
+      },
+      {
+        no: 6, tanggal: '24 December 2026', hari: 'Kamis',
+        perayaan: 'Hari Raya Natal — Misa Malam', masa: 'Masa Natal', tingkat: 'Hari Raya', warna: 'Putih',
+        bacaan1: 'Yes 9:1-6', mazmurLama: 'Mzm 96:1-2a,2b-3,11-12,13 (R: Luk 2:11)', mazmurBaru: 'Mzm 96:1-2a,2b-3,11-12,13 (R: Luk 2:11)',
+        bacaan2: 'Tit 2:11-14', injil: 'Luk 2:1-14', statusJadwal: 'Terjadwal',
+        lektor: 'Bpk. Thomas Aquino & Ibu Margaretha', pemazmur: 'Sdri. Clara Anastasia', organis: 'Sdr. Yohanes Dimas',
+        kolektan: 'Panitia Natal Wilayah I & II', koor: 'Paduan Suara Gabungan Paroki', misdinar: 'Seluruh Misdinar Senior',
+        romo: 'RD. FX. Hendrawan, Pr & RD. Yohanes Baptista, Pr', prodiakon: 'Seluruh Prodiakon Paroki', parkir: 'Kepolisian, Babinsa & OMK',
+        keterangan: 'Misa Malam Natal I (18.00 WIB) & II (21.00 WIB)'
+      },
+      {
+        no: 7, tanggal: '25 December 2026', hari: 'Jumat',
+        perayaan: 'Hari Raya Natal — Misa Siang', masa: 'Masa Natal', tingkat: 'Hari Raya', warna: 'Putih',
+        bacaan1: 'Yes 52:7-10', mazmurLama: 'Mzm 98:1,2-3ab,3cd-4,5-6 (R: 3c)', mazmurBaru: 'Mzm 98:1,2-3ab,3cd-4,5-6 (R: 3c)',
+        bacaan2: 'Ibr 1:1-6', injil: 'Yoh 1:1-18', statusJadwal: 'Terjadwal',
+        lektor: 'Ibu Katarina & Bpk. Paulus', pemazmur: 'Bpk. Lukas Hartono', organis: 'Ibu Agnes Wijaya',
+        kolektan: 'Panitia Natal & Seksi BIA', koor: 'PS. Anak & Remaja', misdinar: 'Kelompok B',
+        romo: 'RD. FX. Hendrawan, Pr', prodiakon: 'Tim Prodiakon Wilayah IV', parkir: 'Sie Keamanan Paroki',
+        keterangan: 'Misa Natal Keluarga & Anak-anak (08.30 WIB)'
+      },
+      {
+        no: 8, tanggal: '01 January 2027', hari: 'Jumat',
+        perayaan: 'Hari Raya Santa Perawan Maria Bunda Allah', masa: 'Masa Natal', tingkat: 'Hari Raya', warna: 'Putih',
+        bacaan1: 'Bil 6:22-27', mazmurLama: 'Mzm 67:2-3,5,6,8 (R: 2a)', mazmurBaru: 'Mzm 67:2-3,5,6,8 (R: 2a)',
+        bacaan2: 'Gal 4:4-7', injil: 'Luk 2:16-21', statusJadwal: 'Belum Terjadwal',
+        lektor: '', pemazmur: '', organis: '', kolektan: '', koor: '', misdinar: '', romo: '', prodiakon: '', parkir: '',
+        keterangan: 'Hari Perdamaian Sedunia — Misa Tahun Baru'
+      },
+      {
+        no: 9, tanggal: '10 February 2027', hari: 'Rabu',
+        perayaan: 'Rabu Abu (Awal Masa Prapaskah)', masa: 'Masa Prapaskah', tingkat: 'Hari Khusus', warna: 'Ungu',
+        bacaan1: 'Yl 2:12-18', mazmurLama: 'Mzm 51:3-4,5-6a,12-13,14,17 (R: 3a)', mazmurBaru: 'Mzm 51:3-4,5-6a,12-13,14,17 (R: 3a)',
+        bacaan2: '2Kor 5:20–6:2', injil: 'Mat 6:1-6,16-18', statusJadwal: 'Belum Terjadwal',
+        lektor: '', pemazmur: '', organis: '', kolektan: '', koor: '', misdinar: '', romo: '', prodiakon: '', parkir: '',
+        keterangan: 'Pemberkatan & Penerimaan Abu • Pantang dan Puasa'
+      },
+      {
+        no: 10, tanggal: '28 March 2027', hari: 'Minggu',
+        perayaan: 'Hari Raya Paskah — Kebangkitan Tuhan (+ Madah Paskah)', masa: 'Masa Paskah', tingkat: 'Hari Raya', warna: 'Putih',
+        bacaan1: 'Kis 10:34a,37-43', mazmurLama: 'Mzm 118:1-2,16ab-17,22-23 (R: 24) + Madah Paskah', mazmurBaru: 'Mzm 118:1-2,16ab-17,22-23 (R: 24) + Madah Paskah',
+        bacaan2: 'Kol 3:1-4', injil: 'Yoh 20:1-9', statusJadwal: 'Belum Terjadwal',
+        lektor: '', pemazmur: '', organis: '', kolektan: '', koor: '', misdinar: '', romo: '', prodiakon: '', parkir: '',
+        keterangan: 'Victimae Paschali Laudes dinyanyikan sebelum Alleluya'
+      },
+      {
+        no: 11, tanggal: '16 May 2027', hari: 'Minggu',
+        perayaan: 'Hari Raya Pentakosta (+ Madah Pentakosta)', masa: 'Masa Paskah', tingkat: 'Hari Raya', warna: 'Merah',
+        bacaan1: 'Kis 2:1-11', mazmurLama: 'Mzm 104:1ab,24ac,29bc-30,31,34 (R: 30)', mazmurBaru: 'Mzm 104:1ab,24ac,29bc-30,31,34 (R: 30) + Veni Sancte Spiritus',
+        bacaan2: '1Kor 12:3b-7,12-13', injil: 'Yoh 20:19-23', statusJadwal: 'Belum Terjadwal',
+        lektor: '', pemazmur: '', organis: '', kolektan: '', koor: '', misdinar: '', romo: '', prodiakon: '', parkir: '',
+        keterangan: 'Penutup Masa Paskah'
+      },
+      {
+        no: 12, tanggal: '28 November 2027', hari: 'Minggu',
+        perayaan: 'Hari Minggu Adven I — Tahun Liturgi C (Injil Lukas)', masa: 'Masa Adven', tingkat: 'Hari Minggu', warna: 'Ungu',
+        bacaan1: 'Yer 33:14-16', mazmurLama: 'Mzm 25:4bc-5ab,8-9,10,14 (R: 1b)', mazmurBaru: 'Mzm 25:4bc-5ab,8-9,10,14 (R: 1b)',
+        bacaan2: '1Tes 3:12–4:2', injil: 'Luk 21:25-28,34-36', statusJadwal: 'Belum Terjadwal',
+        lektor: '', pemazmur: '', organis: '', kolektan: '', koor: '', misdinar: '', romo: '', prodiakon: '', parkir: '',
+        keterangan: 'Awal Tahun Liturgi 2028 (Tahun C)'
+      }
+    ];
+
+    const INITIAL_ANNOUNCEMENTS = [
+      {
+        id: 'ann1',
+        judul: 'Latihan Gabungan Petugas Liturgi & Koor Menjelang Masa Adven–Natal',
+        kategori: 'Liturgi',
+        tanggal: '28 November 2026',
+        pinned: true,
+        isi: 'Diberitahukan kepada seluruh Lektor, Pemazmur, Organis, Misdinar, Prodiakon, dan Paduan Suara yang bertugas pada Masa Adven dan Hari Raya Natal agar hadir dalam gladi bersih pada hari Kamis pukul 19.00 WIB di Gereja Paroki St. Andreas Rasul, Marga Agung.'
+      },
+      {
+        id: 'ann2',
+        judul: 'Jadwal Pengakuan Dosa (Sakramentum Rekonsiliasi) Masa Adven',
+        kategori: 'Sakramen',
+        tanggal: '26 November 2026',
+        pinned: true,
+        isi: 'Pelayanan Sakramen Tobat menyambut Hari Raya Natal dilaksanakan setiap hari Rabu dan Jumat pukul 17.00 – 19.00 WIB di ruang pengakuan dosa gereja. Umat dimohon mempersiapkan batin dengan baik.'
+      },
+      {
+        id: 'ann3',
+        judul: 'Pendaftaran Putra-Putri Altar (Misdinar) Angkatan Baru',
+        kategori: 'Kategorial',
+        tanggal: '22 November 2026',
+        pinned: false,
+        isi: 'Seksi Liturgi membuka pendaftaran Misdinar baru bagi putra-putri yang sudah menerima Komuni Pertama. Formulir dapat diambil di Sekretariat Paroki setiap hari kerja.'
+      }
+    ];
+
+    const INITIAL_SONGS = [
+      {
+        id: 's1', nomor: 'PS 319', judul: 'Pembuka Masa Adven — Putri Sion, Nyanyilah', sumber: 'Puji Syukur',
+        bagian: 'Pembukaan', masa: 'Masa Adven', nada: 'Do = F (4/4)',
+        penggunaan: 'Perarakan masuk Masa Adven I–IV',
+        lirik: 'Putri Sion, nyanyilah; soraklah, Yerusalem!\nMari sambut Rajamu, Raja Damai t’rimalah!\nPutri Sion, nyanyilah; soraklah, Yerusalem!',
+        tautan: ''
+      },
+      {
+        id: 's2', nomor: 'PS 442', judul: 'Hai Dunia, Gembiralah', sumber: 'Puji Syukur',
+        bagian: 'Pembukaan', masa: 'Masa Natal', nada: 'Do = D (2/4)',
+        penggunaan: 'Misa Malam Natal & Misa Siang Natal',
+        lirik: 'Hai dunia, gembiralah dan sambut Rajamu!\nDi hatimu terimalah! Bersama bersyukur, bersama bersyukur,\nbersama-sama bersyukur!',
+        tautan: ''
+      },
+      {
+        id: 's3', nomor: 'Mzm 80', judul: 'Mazmur Adven I — Ya Allah, Pulihkanlah Kami', sumber: 'Mazmur Edisi Baru KWI',
+        bagian: 'Mazmur Tanggapan', masa: 'Masa Adven', nada: 'Do = D',
+        penggunaan: 'Hari Minggu Adven I Tahun B (Refren: Mzm 80:4)',
+        lirik: 'Refren: Ya Allah, pulihkanlah kami, buatlah wajah-Mu bersinar, maka kami akan selamat.\nAyat: Hai Gembala Israel, pasanglah telinga-Mu, Engkau yang duduk di atas para kerub, tampillah bersinar!',
+        tautan: ''
+      },
+      {
+        id: 's4', nomor: 'PS 382', judul: 'Persembahan — Trimalah Roti Anggur', sumber: 'Puji Syukur',
+        bagian: 'Persembahan', masa: 'Masa Biasa', nada: 'Do = G (3/4)',
+        penggunaan: 'Lagu Persiapan Persembahan Misa Harian & Mingguan',
+        lirik: 'T’rimalah roti anggur persembahan diri kami,\nhasil karya tangan kami, tanda bakti pada-Mu.',
+        tautan: ''
+      },
+      {
+        id: 's5', nomor: 'MB 292', judul: 'Komuni — Tuhan, Kaulah Sumber Hidupku', sumber: 'Madah Bakti',
+        bagian: 'Komuni', masa: 'Masa Biasa', nada: 'Do = C (4/4)',
+        penggunaan: 'Penerimaan Komuni Kudus',
+        lirik: 'Tuhan, Kaulah sumber hidupku, santapan jiwaku.\nDalam Ekaristi kudus-Mu, Kau satukan daku dengan-Mu.',
+        tautan: ''
+      },
+      {
+        id: 's6', nomor: 'PS 524', judul: 'Penutup Paskah — Kristus Bangkit! Soraklah!', sumber: 'Puji Syukur',
+        bagian: 'Penutup', masa: 'Masa Paskah', nada: 'Do = C (4/4)',
+        penggunaan: 'Lagu Perarakan Keluar Masa Paskah',
+        lirik: 'Kristus bangkit! Soraklah: Alleluya!\nBumi, sorga bergema: Alleluya!\nBerbalasan bersyukur: Alleluya!\nMuliakan Tuhanmu! Alleluya!',
+        tautan: ''
+      }
+    ];
+
+    const INITIAL_DOCUMENTS = [
+      {
+        id: 'd1',
+        judul: 'Tata Perayaan Ekaristi (TPE) Edisi Baru KWI — Panduan Umat & Petugas',
+        kategori: 'Pedoman Liturgi',
+        tahun: '2021 / Berlaku',
+        ringkasan: 'Ringkasan perubahan jawaban umat, sikap tubuh (berdiri, duduk, berlutut), dan tata gerak petugas liturgi sesuai TPE Edisi Baru KWI.',
+        tautan: 'https://www.kawali.org'
+      },
+      {
+        id: 'd2',
+        judul: 'Indeks & Partitur Mazmur Tanggapan Edisi Baru KWI (207 PDF Terindeks)',
+        kategori: 'Mazmur & Musik',
+        tahun: '2027–2030',
+        ringkasan: 'Kumpulan lengkap partitur not angka Mazmur Tanggapan & Bait Pengantar Injil Tahun A, B, C, Hari Raya, Pesta, dan Mazmur Alternatif.',
+        tautan: ''
+      },
+      {
+        id: 'd3',
+        judul: 'Pedoman Umum Misale Romawi (PUMR) — Tugas Lektor, Pemazmur & Misdinar',
+        kategori: 'Pedoman Petugas',
+        tahun: 'Resmi Gereja',
+        ringkasan: 'Ketentuan liturgi mengenai tata busana, tata gerak di panti imam, pembacaan Kitab Suci dari mimbar (ambo), dan persiapan persembahan.',
+        tautan: 'https://www.imankatolik.or.id'
+      },
+      {
+        id: 'd4',
+        judul: 'Tata Cara Ibadat Sabda Hari Minggu Tanpa Imam (Ibadat Sabda Lingkungan)',
+        kategori: 'Ibadat & Doa',
+        tahun: 'KWI',
+        ringkasan: 'Panduan lengkap bagi Prodiakon dan Ketua Lingkungan dalam memimpin Ibadat Sabda dan penerimaan Komuni Kudus.',
+        tautan: ''
+      }
+    ];
+
+    const CATHOLIC_PRAYERS = [
+      {
+        id: 'p1',
+        judul: 'Doa Sebelum Bertugas Liturgi (Di Sakristi)',
+        subjudul: 'Untuk Lektor, Pemazmur, Misdinar, Koor, Organis & Prodiakon',
+        teks: 'Allah Bapa yang mahabaik, Engkau telah memanggil dan memilih kami untuk melayani saudara-saudari kami dalam Perayaan Ekaristi kudus ini. Kuduskanlah bibir, hati, dan pikiran kami agar setiap kata yang kami ucapkan, nyanyian yang kami lantunkan, dan pelayanan yang kami lakukan sungguh memuliakan nama-Mu dan membangun iman umat-Mu. Demi Kristus, Tuhan dan Pengantara kami. Amin.'
+      },
+      {
+        id: 'p2',
+        judul: 'Doa Sesudah Bertugas Liturgi',
+        subjudul: 'Syukur atas Rahmat Pelayanan Altar dan Sabda',
+        teks: 'Tuhan Yesus Kristus, kami bersyukur kepada-Mu karena Engkau telah menyertai kami dalam tugas pelayanan liturgi ini. Ampunilah segala kekurangan dan kekhilafan kami. Semoga Sabda dan Tubuh-Mu yang telah kami rayakan meresap dalam hidup kami sehari-hari, sehingga kami menjadi saksi kasih-Mu di tengah keluarga dan masyarakat. Amin.'
+      },
+      {
+        id: 'p3',
+        judul: 'Doa Malaikat Tuhan (Angelus)',
+        subjudul: 'Didoakan pukul 06.00, 12.00, dan 18.00 (Di luar Masa Paskah)',
+        teks: 'P: Maria diberi kabar oleh malaikat Tuhan,\nU: Bahwa ia akan mengandung dari Roh Kudus.\n(Salam Maria...)\nP: Aku ini hamba Tuhan,\nU: Terjadilah padaku menurut perkataan-Mu.\n(Salam Maria...)\nP: Sabda sudah menjadi daging,\nU: Dan tinggal di antara kita.\n(Salam Maria...)\nP: Doakanlah kami, ya Santa Bunda Allah,\nU: Supaya kami dapat menikmati janji Kristus.\nMarilah berdoa: Ya Allah, karena kabar malaikat kami mengetahui bahwa Yesus Kristus Putra-Mu menjadi manusia; curahkanlah rahmat-Mu ke dalam hati kami, supaya karena sengsara dan salib-Nya, kami dibawa kepada kebangkitan yang mulia. Sebab Dialah Tuhan, Pengantara kami. Amin.'
+      },
+      {
+        id: 'p4',
+        judul: 'Doa Ratu Surga (Regina Caeli)',
+        subjudul: 'Pengganti Doa Angelus selama Masa Paskah',
+        teks: 'P: Ratu surga bersukacitalah, alleluya,\nU: Sebab Ia yang sudi kau kandung, alleluya,\nP: Telah bangkit seperti disabdakan-Nya, alleluya,\nU: Doakanlah kami pada Allah, alleluya.\nP: Bersukacitalah dan bergembiralah, Perawan Maria, alleluya,\nU: Sebab Tuhan sungguh telah bangkit, alleluya.\nMarilah berdoa: Ya Allah, Engkau telah menggembirakan dunia dengan kebangkitan Putra-Mu, Tuhan kami Yesus Kristus. Kami mohon, perkenankanlah kami bersukacita dalam kehidupan kekal bersama Bunda-Nya, Perawan Maria. Demi Kristus, Pengantara kami. Amin.'
+      }
+    ];
+
+    /* ==========================================================================
+     * 2. STATE & PENYIMPANAN LOKAL (MERGE CERDAS DENGAN EMBEDDED_STATE)
+     * ========================================================================== */
+    const state = {
+      activePage: 'beranda',
+      config: JSON.parse(JSON.stringify(DEFAULT_CONFIG)),
+      calendar: JSON.parse(JSON.stringify(INITIAL_CALENDAR)),
+      announcements: JSON.parse(JSON.stringify(INITIAL_ANNOUNCEMENTS)),
+      songs: JSON.parse(JSON.stringify(INITIAL_SONGS)),
+      documents: JSON.parse(JSON.stringify(INITIAL_DOCUMENTS)),
+      dbSource: 'fallback',
+      lastSyncTime: '',
+      lastUpdateDate: '',
+      updatedAt: 0,
+      isAdminLoggedIn: false,
+      adminTab: 'jadwal',
+      calFilter: { year: 'ALL', masa: 'ALL', warna: 'ALL', status: 'ALL', search: '', view: 'cards' },
+      songFilter: { sumber: 'ALL', bagian: 'ALL', search: '' },
+      docFilter: { kategori: 'ALL', search: '' },
+      wartaFilter: { kategori: 'ALL', search: '' }
+    };
+
+    let prayerFontSize = 15;
+    let adminScheduleSearch = '';
+
+    function isBlockedSpreadsheetUrl(url) {
+      if (!url) return false;
+      const u = String(url).toLowerCase();
+      return u.includes('docs.google.com/spreadsheets') || u.includes('drive.google.com/drive/folders');
+    }
+
+    function getDirectDownloadUrl(rawUrl) {
+      if (!rawUrl) return '';
+      const trimmed = String(rawUrl).trim();
+      const gdriveMatch =
+        trimmed.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/i) ||
+        trimmed.match(/drive\.google\.com\/(?:open|uc)\?[^#]*id=([a-zA-Z0-9_-]+)/i);
+      if (gdriveMatch && gdriveMatch[1]) {
+        return `https://drive.google.com/uc?export=download&id=${gdriveMatch[1]}`;
+      }
+      return trimmed;
+    }
+
+    function normalizeLogoUrl(rawUrl) {
+      if (!rawUrl) return '';
+      const trimmed = String(rawUrl).trim();
+      if (trimmed.startsWith('data:image/')) return trimmed;
+      const gdriveMatch =
+        trimmed.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/i) ||
+        trimmed.match(/drive\.google\.com\/(?:open|uc|thumbnail)\?[^#]*id=([a-zA-Z0-9_-]+)/i);
+      if (gdriveMatch && gdriveMatch[1]) {
+        return `https://drive.google.com/thumbnail?id=${gdriveMatch[1]}&sz=w400`;
+      }
+      return trimmed;
+    }
+
+    function applyStateSnapshot(snap) {
+      if (!snap || typeof snap !== 'object') return;
+      if (snap.config) {
+        const oldNames = ['Web Liturgi St. Andreas Rasul', 'Liturgi St. Andreas Rasul', 'Paroki St. Andreas Rasul'];
+        const normalizedName = oldNames.includes(snap.config.parishName)
+          ? DEFAULT_CONFIG.parishName
+          : (snap.config.parishName || state.config.parishName);
+        state.config = {
+          ...state.config,
+          ...snap.config,
+          parishName: normalizedName,
+          menus: { ...state.config.menus, ...(snap.config.menus || {}) }
+        };
+        if (Array.isArray(snap.config.routineMasses)) {
+          state.config.routineMasses = snap.config.routineMasses;
+        }
+        if (Array.isArray(snap.config.extraLinks)) {
+          state.config.extraLinks = snap.config.extraLinks.filter(l => !isBlockedSpreadsheetUrl(l.url));
+        }
+      }
+      if (Array.isArray(snap.calendar) && snap.calendar.length > 0) state.calendar = snap.calendar;
+      if (Array.isArray(snap.announcements)) state.announcements = snap.announcements;
+      if (Array.isArray(snap.songs)) state.songs = snap.songs;
+      if (Array.isArray(snap.documents)) {
+        state.documents = snap.documents.map(d => ({
+          ...d,
+          tautan: isBlockedSpreadsheetUrl(d.tautan) ? '' : d.tautan
+        }));
+      }
+      if (snap.lastSyncTime) state.lastSyncTime = snap.lastSyncTime;
+      if (snap.lastUpdateDate) state.lastUpdateDate = snap.lastUpdateDate;
+      if (snap.dbSource) state.dbSource = snap.dbSource;
+      if (snap.updatedAt) state.updatedAt = snap.updatedAt;
+    }
+
+    function loadStateFromStorage() {
+      const hasEmbedded = EMBEDDED_STATE && typeof EMBEDDED_STATE === 'object';
+      const embeddedTime = hasEmbedded ? Number(EMBEDDED_STATE.publishedAt || 1) : 0;
+
+      if (hasEmbedded) {
+        applyStateSnapshot(EMBEDDED_STATE);
+        if (EMBEDDED_STATE.publishedDateLabel) state.lastUpdateDate = EMBEDDED_STATE.publishedDateLabel;
+      }
+
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== 'object') return;
+        const localTime = Number(parsed.updatedAt || 0);
+        if (!hasEmbedded || localTime > embeddedTime) {
+          applyStateSnapshot(parsed);
+        }
+      } catch (e) {
+        console.warn('Gagal membaca cache lokal:', e);
+      }
+    }
+
+    function saveStateToStorage() {
+      try {
+        state.updatedAt = Date.now();
+        if (!state.lastUpdateDate) state.lastUpdateDate = formatFullIndonesianDate(new Date());
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          config: state.config,
+          calendar: state.calendar,
+          announcements: state.announcements,
+          songs: state.songs,
+          documents: state.documents,
+          lastSyncTime: state.lastSyncTime,
+          lastUpdateDate: state.lastUpdateDate,
+          dbSource: state.dbSource,
+          updatedAt: state.updatedAt
+        }));
+      } catch (e) {
+        showToast('Penyimpanan penuh. Gunakan gambar logo berukuran lebih kecil (< 200 KB).', 'warning');
+      }
+    }
+
+    function getPublishableSnapshot() {
+      const now = new Date();
+      const publishedDateLabel = formatFullIndonesianDate(now);
+      return {
+        publishedAt: Date.now(),
+        publishedDateLabel,
+        config: {
+          parishName: state.config.parishName,
+          parishMotto: state.config.parishMotto,
+          parishAddress: state.config.parishAddress,
+          logoUrl: state.config.logoUrl || '',
+          sheetId: state.config.sheetId,
+          gid: state.config.gid,
+          appsScriptUrl: state.config.appsScriptUrl,
+          adminUser: state.config.adminUser,
+          adminPass: state.config.adminPass,
+          menus: state.config.menus,
+          routineMasses: state.config.routineMasses,
+          extraLinks: state.config.extraLinks
+        },
+        calendar: state.calendar,
+        announcements: state.announcements,
+        songs: state.songs,
+        documents: state.documents,
+        lastUpdateDate: publishedDateLabel,
+        dbSource: 'embedded'
+      };
+    }
+
+    /* ==========================================================================
+     * 3. UTILITAS TANGGAL LENGKAP INDONESIA, WARNA LITURGI & LOGO SVG
+     * ========================================================================== */
+    const HARI_ID = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+    const BULAN_ID = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+    const MONTH_MAP = {
+      january: 0, januari: 0, jan: 0,
+      february: 1, februari: 1, feb: 1,
+      march: 2, maret: 2, mar: 2,
+      april: 3, apr: 3,
+      may: 4, mei: 4,
+      june: 5, juni: 5, jun: 5,
+      july: 6, juli: 6, jul: 6,
+      august: 7, agustus: 7, agu: 7, agt: 7,
+      september: 8, sep: 8, sept: 8,
+      october: 9, oktober: 9, okt: 9, oct: 9,
+      november: 10, nov: 10,
+      december: 11, desember: 11, des: 11, dec: 11
+    };
+
+    function parseIndonesianDate(dateStr) {
+      if (!dateStr) return null;
+      if (dateStr instanceof Date && !isNaN(dateStr)) return dateStr;
+      const clean = String(dateStr).trim().replace(/^[A-Za-z]+,\s*/, '');
+      const isoMatch = clean.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/);
+      if (isoMatch) return new Date(Number(isoMatch[1]), Number(isoMatch[2]) - 1, Number(isoMatch[3]));
+      const dmySlash = clean.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/);
+      if (dmySlash) return new Date(Number(dmySlash[3]), Number(dmySlash[2]) - 1, Number(dmySlash[1]));
+      const textMatch = clean.match(/^(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})$/);
+      if (textMatch) {
+        const mIdx = MONTH_MAP[textMatch[2].toLowerCase()];
+        if (mIdx !== undefined) return new Date(Number(textMatch[3]), mIdx, Number(textMatch[1]));
+      }
+      const parsed = new Date(clean);
+      return isNaN(parsed) ? null : parsed;
+    }
+
+    function formatFullIndonesianDate(dateInput, explicitDay = '') {
+      const dt = parseIndonesianDate(dateInput);
+      if (!dt) {
+        const raw = String(dateInput || '').trim();
+        if (!raw) return '-';
+        return explicitDay && !raw.toLowerCase().startsWith(explicitDay.toLowerCase()) ? `${explicitDay}, ${raw}` : raw;
+      }
+      const hari = explicitDay || HARI_ID[dt.getDay()];
+      const tgl = String(dt.getDate()).padStart(2, '0');
+      const bln = BULAN_ID[dt.getMonth()];
+      const thn = dt.getFullYear();
+      return `${hari}, ${tgl} ${bln} ${thn}`;
+    }
+
+    function extractYear(dateInput) {
+      const dt = parseIndonesianDate(dateInput);
+      if (dt) return String(dt.getFullYear());
+      const m = String(dateInput || '').match(/(20\d{2})/);
+      return m ? m[1] : '2026';
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function getLiturgicalColorStyle(warnaRaw) {
+      const w = String(warnaRaw || '').toLowerCase();
+      if (w.includes('merah muda') || w.includes('pink') || w.includes('rose')) {
+        return { label: 'Merah Muda', bg: 'bg-pink-100', text: 'text-pink-900', border: 'border-pink-300', dot: 'bg-pink-500', accent: '#DB2777' };
+      }
+      if (w.includes('merah')) {
+        return { label: 'Merah', bg: 'bg-red-100', text: 'text-red-900', border: 'border-red-300', dot: 'bg-red-600', accent: '#DC2626' };
+      }
+      if (w.includes('ungu')) {
+        return { label: 'Ungu', bg: 'bg-purple-100', text: 'text-purple-900', border: 'border-purple-300', dot: 'bg-purple-700', accent: '#7E22CE' };
+      }
+      if (w.includes('hijau')) {
+        return { label: 'Hijau', bg: 'bg-emerald-100', text: 'text-emerald-900', border: 'border-emerald-300', dot: 'bg-emerald-600', accent: '#059669' };
+      }
+      if (w.includes('hitam')) {
+        return { label: 'Hitam', bg: 'bg-zinc-200', text: 'text-zinc-900', border: 'border-zinc-400', dot: 'bg-zinc-800', accent: '#27272A' };
+      }
+      return { label: warnaRaw || 'Putih', bg: 'bg-amber-50', text: 'text-amber-950', border: 'border-liturgyGold', dot: 'bg-liturgyGold', accent: '#C59B27' };
+    }
+
+    function getDefaultEmblemSVG(sizeClass = 'w-full h-full') {
+      return `
+        <svg viewBox="0 0 120 120" class="${sizeClass}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo Liturgi St. Andreas Rasul Marga Agung">
+          <defs>
+            <radialGradient id="parchGrad" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#FFFDF7"/>
+              <stop offset="100%" stop-color="#F2E7CF"/>
+            </radialGradient>
+          </defs>
+          <circle cx="60" cy="60" r="58" fill="url(#parchGrad)" stroke="#C59B27" stroke-width="3.5"/>
+          <circle cx="60" cy="60" r="51" fill="none" stroke="#7A1C24" stroke-width="2"/>
+          <circle cx="60" cy="60" r="35" fill="#1D4E7A" stroke="#C59B27" stroke-width="2.5"/>
+          <path d="M26 78 Q60 66 94 78 A34 34 0 0 1 26 78 Z" fill="#2E6B34"/>
+          <g transform="rotate(-28 66 56)">
+            <line x1="56" y1="30" x2="56" y2="82" stroke="#E3C565" stroke-width="2.6" stroke-linecap="round"/>
+            <line x1="51" y1="35" x2="61" y2="35" stroke="#E3C565" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M57 38 Q72 34 86 40 Q73 48 57 49 Z" fill="#FFFFFF" stroke="#7A1C24" stroke-width="1"/>
+            <line x1="57" y1="43.5" x2="84" y2="43.5" stroke="#B91C1C" stroke-width="2.2"/>
+            <line x1="69" y1="37" x2="69" y2="48.5" stroke="#B91C1C" stroke-width="2.2"/>
+          </g>
+          <circle cx="46" cy="49" r="8.5" fill="#B91C1C" stroke="#E3C565" stroke-width="1.6"/>
+          <line x1="46" y1="41" x2="46" y2="57" stroke="#E3C565" stroke-width="2"/>
+          <line x1="38" y1="49" x2="54" y2="49" stroke="#E3C565" stroke-width="2"/>
+          <ellipse cx="60" cy="63" rx="13" ry="8" fill="#FFFFFF" stroke="#231F20" stroke-width="1.2"/>
+          <circle cx="47" cy="52" r="5.5" fill="#FFFFFF" stroke="#231F20" stroke-width="1.2"/>
+          <line x1="51" y1="70" x2="49" y2="81" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"/>
+          <line x1="69" y1="70" x2="71" y2="81" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"/>
+          <rect x="6" y="53" width="16" height="14" rx="3" fill="#7A1C24" stroke="#C59B27" stroke-width="1"/>
+          <text x="14" y="63" text-anchor="middle" fill="#E3C565" font-size="10" font-family="Georgia,serif" font-weight="bold">α</text>
+          <rect x="98" y="53" width="16" height="14" rx="3" fill="#7A1C24" stroke="#C59B27" stroke-width="1"/>
+          <text x="106" y="63" text-anchor="middle" fill="#E3C565" font-size="10" font-family="Georgia,serif" font-weight="bold">Ω</text>
+          <text x="60" y="18" text-anchor="middle" fill="#231F20" font-size="6.4" font-family="sans-serif" font-weight="800" letter-spacing="0.4">ST. ANDREAS RASUL</text>
+          <text x="60" y="106" text-anchor="middle" fill="#7A1C24" font-size="6.8" font-family="Georgia,serif" font-weight="800" letter-spacing="0.5">MARGA AGUNG</text>
+        </svg>`;
+    }
+
+    function renderLogoHTML(sizeClass = 'w-full h-full') {
+      const customUrl = normalizeLogoUrl(state.config.logoUrl);
+      if (customUrl) {
+        return `<img src="${escapeHtml(customUrl)}" alt="Logo ${escapeHtml(state.config.parishName)}" referrerpolicy="no-referrer" class="${sizeClass} object-cover" onerror="this.onerror=null;this.outerHTML=getDefaultEmblemSVG('${sizeClass}');" />`;
+      }
+      return getDefaultEmblemSVG(sizeClass);
+    }
+
+    /* ==========================================================================
+     * 4. SINKRONISASI GOOGLE SPREADSHEETS (OPSIONAL UNTUK ADMIN)
+     * ========================================================================== */
+    function parseCSVText(text) {
+      const rows = [];
+      let row = [], cell = '', inQuotes = false;
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i], next = text[i + 1];
+        if (inQuotes) {
+          if (ch === '"' && next === '"') { cell += '"'; i++; }
+          else if (ch === '"') { inQuotes = false; }
+          else { cell += ch; }
+        } else {
+          if (ch === '"') { inQuotes = true; }
+          else if (ch === ',') { row.push(cell.trim()); cell = ''; }
+          else if (ch === '\r' && next === '\n') { row.push(cell.trim()); rows.push(row); row = []; cell = ''; i++; }
+          else if (ch === '\n' || ch === '\r') { row.push(cell.trim()); rows.push(row); row = []; cell = ''; }
+          else { cell += ch; }
+        }
+      }
+      if (cell.length > 0 || row.length > 0) { row.push(cell.trim()); rows.push(row); }
+      return rows;
+    }
+
+    async function syncFromGoogleSheet(manual = false) {
+      const icon = document.getElementById('syncIcon');
+      if (icon) icon.classList.add('spin-icon');
+
+      const sheetId = (state.config.sheetId || '').trim();
+      const gid = (state.config.gid || '0').trim();
+      if (!sheetId) {
+        if (icon) icon.classList.remove('spin-icon');
+        if (manual) showToast('ID Google Sheet belum diatur di Admin.', 'warning');
+        return;
+      }
+
+      const csvUrl = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(sheetId)}/gviz/tq?tqx=out:csv&gid=${encodeURIComponent(gid)}`;
+      try {
+        const res = await fetch(csvUrl, { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const csvText = await res.text();
+        if (csvText.trim().startsWith('<!DOCTYPE') || csvText.includes('ServiceLogin')) {
+          throw new Error('Sheet masih terkunci (Privat)');
+        }
+        const rows = parseCSVText(csvText);
+        if (rows.length < 2) throw new Error('Data pada sheet kosong');
+
+        const headers = rows[0].map(h => h.toLowerCase().trim());
+        const findCol = (keywords, fallbackIdx) => {
+          const idx = headers.findIndex(h => keywords.some(k => h.includes(k)));
+          return idx >= 0 ? idx : fallbackIdx;
+        };
+
+        const idxNo = findCol(['no'], 0);
+        const idxTgl = findCol(['tanggal', 'tgl'], 1);
+        const idxHari = findCol(['hari'], 2);
+        const idxPerayaan = findCol(['perayaan', 'nama'], 3);
+        const idxMasa = findCol(['masa'], 4);
+        const idxTingkat = findCol(['tingkat'], 5);
+        const idxWarna = findCol(['warna'], 6);
+        const idxB1 = findCol(['bacaan 1', 'bacaan i'], 7);
+        const idxMzmLama = findCol(['mazmur lama'], 8);
+        const idxMzmBaru = findCol(['mazmur baru', 'mazmur'], 9);
+        const idxB2 = findCol(['bacaan 2', 'bacaan ii'], 10);
+        const idxInjil = findCol(['injil'], 11);
+        const idxStatus = findCol(['status'], 12);
+        const idxLektor = findCol(['lektor'], 13);
+        const idxPemazmur = findCol(['pemazmur'], 14);
+        const idxOrganis = findCol(['organis'], 15);
+        const idxKolektan = findCol(['kolektan'], 16);
+        const idxKoor = findCol(['koor', 'paduan'], 17);
+        const idxMisdinar = findCol(['misdinar', 'putra altar'], 18);
+        const idxRomo = findCol(['romo', 'selebran', 'imam'], 19);
+        const idxProdiakon = findCol(['prodiakon'], 20);
+        const idxParkir = findCol(['parkir', 'keamanan'], 21);
+        const idxKet = findCol(['keterangan', 'catatan'], 22);
+
+        const mapped = [];
+        for (let i = 1; i < rows.length; i++) {
+          const r = rows[i];
+          if (!r || r.length < 4 || (!r[idxTgl] && !r[idxPerayaan])) continue;
+          const lektor = r[idxLektor] || '';
+          const pemazmur = r[idxPemazmur] || '';
+          const romo = r[idxRomo] || '';
+          const rawStatus = r[idxStatus] || '';
+          const statusJadwal = rawStatus || ((lektor || pemazmur || romo) ? 'Terjadwal' : 'Belum Terjadwal');
+          mapped.push({
+            no: Number(r[idxNo]) || i,
+            tanggal: r[idxTgl] || '',
+            hari: r[idxHari] || '',
+            perayaan: r[idxPerayaan] || '',
+            masa: r[idxMasa] || 'Masa Biasa',
+            tingkat: r[idxTingkat] || 'Hari Biasa',
+            warna: r[idxWarna] || 'Hijau',
+            bacaan1: r[idxB1] || '-',
+            mazmurLama: r[idxMzmLama] || '-',
+            mazmurBaru: r[idxMzmBaru] || '-',
+            bacaan2: r[idxB2] || '-',
+            injil: r[idxInjil] || '-',
+            statusJadwal,
+            lektor, pemazmur,
+            organis: r[idxOrganis] || '',
+            kolektan: r[idxKolektan] || '',
+            koor: r[idxKoor] || '',
+            misdinar: r[idxMisdinar] || '',
+            romo,
+            prodiakon: r[idxProdiakon] || '',
+            parkir: r[idxParkir] || '',
+            keterangan: r[idxKet] || ''
+          });
+        }
+
+        if (mapped.length > 0) {
+          state.calendar = mapped;
+          state.dbSource = 'sheet';
+          state.lastUpdateDate = formatFullIndonesianDate(new Date());
+          saveStateToStorage();
+          updateBrandingUI();
+          renderActivePage();
+          if (manual) showToast(`Berhasil memperbarui ${mapped.length} jadwal liturgi.`, 'success');
+        }
+      } catch (err) {
+        if (manual) showToast(`Menggunakan data tersimpan (${err.message}).`, 'info');
+      } finally {
+        if (icon) icon.classList.remove('spin-icon');
+      }
+    }
+
+    /* ==========================================================================
+     * 5. NAVIGASI, BRANDING & UI SHELL
+     * ========================================================================== */
+    const MENU_DEFINITIONS = [
+      { id: 'beranda', label: 'Beranda', icon: 'home' },
+      { id: 'kalender', label: 'Kalender Liturgi', icon: 'calendar-days' },
+      { id: 'lagu', label: 'Katalog Lagu', icon: 'music' },
+      { id: 'dokumen', label: 'Dokumen & TPE', icon: 'book-open' },
+      { id: 'warta', label: 'Warta Paroki', icon: 'megaphone' },
+      { id: 'misa', label: 'Jadwal Misa & Doa', icon: 'church' }
+    ];
+
+    function getEnabledMenus() {
+      return MENU_DEFINITIONS.filter(m => state.config.menus[m.id] !== false);
+    }
+
+    function updateBrandingUI() {
+      document.title = state.config.parishName;
+      const hTitle = document.getElementById('headerParishTitle');
+      const fName = document.getElementById('footerParishName');
+      const fAddr = document.getElementById('footerParishAddress');
+      const hLogo = document.getElementById('headerLogoContainer');
+      const fLogo = document.getElementById('footerLogoContainer');
+      const hUpd = document.getElementById('headerUpdateText');
+      const fUpd = document.getElementById('footerUpdateInfo');
+      const adminLbl = document.getElementById('headerAdminLabel');
+
+      if (hTitle) hTitle.textContent = state.config.parishName;
+      if (fName) fName.textContent = state.config.parishName;
+      if (fAddr) fAddr.textContent = state.config.parishAddress;
+      if (hLogo) hLogo.innerHTML = renderLogoHTML('w-full h-full');
+      if (fLogo) fLogo.innerHTML = renderLogoHTML('w-full h-full');
+
+      const updateLabel = `Update: ${state.lastUpdateDate || formatFullIndonesianDate(new Date())}`;
+      if (hUpd) hUpd.textContent = updateLabel;
+      if (fUpd) fUpd.textContent = updateLabel;
+      if (adminLbl) adminLbl.textContent = state.isAdminLoggedIn ? 'Panel Admin' : 'Admin';
+    }
+
+    function renderNavigation() {
+      const enabled = getEnabledMenus();
+      const desktopNav = document.getElementById('desktopNavList');
+      if (desktopNav) {
+        desktopNav.innerHTML = enabled.map(m => {
+          const active = state.activePage === m.id;
+          return `
+            <button onclick="navigateTo('${m.id}')"
+              class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all ${
+                active
+                  ? 'bg-liturgyGold text-burgundy-dark shadow-xs font-bold'
+                  : 'text-parchment/85 hover:text-parchment hover:bg-burgundy-light/40'
+              }">
+              <i data-lucide="${m.icon}" class="w-3.5 h-3.5"></i>
+              <span>${escapeHtml(m.label)}</span>
+            </button>`;
+        }).join('');
+      }
+
+      const mobileNav = document.getElementById('mobileBottomNav');
+      if (mobileNav) {
+        const primary = enabled.slice(0, 4);
+        const itemsHtml = primary.map(m => {
+          const active = state.activePage === m.id;
+          return `
+            <button onclick="navigateTo('${m.id}')"
+              class="flex flex-col items-center justify-center py-1.5 px-1 rounded-xl transition-colors ${
+                active ? 'text-burgundy font-bold bg-burgundy-soft/80' : 'text-charcoal/70 hover:text-burgundy'
+              }">
+              <i data-lucide="${m.icon}" class="w-4 h-4 mb-0.5"></i>
+              <span class="text-[10px] leading-tight truncate max-w-full">${escapeHtml(m.label.split(' ')[0])}</span>
+            </button>`;
+        }).join('');
+
+        const moreBtn = `
+          <button onclick="toggleMobileDrawer(true)"
+            class="flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-charcoal/70 hover:text-burgundy">
+            <i data-lucide="layout-grid" class="w-4 h-4 mb-0.5"></i>
+            <span class="text-[10px] leading-tight">Lainnya</span>
+          </button>`;
+
+        mobileNav.innerHTML = itemsHtml + moreBtn;
+      }
+
+      const drawerGrid = document.getElementById('mobileDrawerGrid');
+      if (drawerGrid) {
+        const allItems = [...enabled, { id: 'admin', label: state.isAdminLoggedIn ? 'Panel Admin' : 'Login Admin', icon: 'shield-check' }];
+        drawerGrid.innerHTML = allItems.map(m => {
+          const active = state.activePage === m.id;
+          return `
+            <button onclick="toggleMobileDrawer(false); navigateTo('${m.id}')"
+              class="flex items-center gap-2.5 p-3 rounded-2xl border text-left transition-all ${
+                active ? 'bg-burgundy text-parchment border-burgundy font-bold' : 'bg-white text-charcoal border-charcoal/10 hover:border-liturgyGold'
+              }">
+              <i data-lucide="${m.icon}" class="w-4 h-4 shrink-0 ${active ? 'text-liturgyGold-light' : 'text-burgundy'}"></i>
+              <span class="text-xs leading-snug">${escapeHtml(m.label)}</span>
+            </button>`;
+        }).join('');
+      }
+    }
+
+    function toggleMobileDrawer(show) {
+      const drawer = document.getElementById('mobileMoreDrawer');
+      if (!drawer) return;
+      if (show) {
+        drawer.classList.remove('hidden');
+        lucide.createIcons();
+      } else {
+        drawer.classList.add('hidden');
+      }
+    }
+
+    function navigateTo(pageId) {
+      const enabledIds = getEnabledMenus().map(m => m.id);
+      if (pageId !== 'admin' && !enabledIds.includes(pageId)) {
+        pageId = enabledIds[0] || 'beranda';
+      }
+      state.activePage = pageId;
+      renderNavigation();
+      renderActivePage();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderActivePage() {
+      const main = document.getElementById('appMain');
+      if (!main) return;
+      switch (state.activePage) {
+        case 'kalender': main.innerHTML = renderKalenderHTML(); break;
+        case 'lagu': main.innerHTML = renderLaguHTML(); break;
+        case 'dokumen': main.innerHTML = renderDokumenHTML(); break;
+        case 'warta': main.innerHTML = renderWartaHTML(); break;
+        case 'misa': main.innerHTML = renderMisaHTML(); break;
+        case 'admin': main.innerHTML = renderAdminHTML(); break;
+        default: main.innerHTML = renderBerandaHTML(); break;
+      }
+      lucide.createIcons();
+    }
+
+    /* ==========================================================================
+     * 6. HALAMAN BERANDA (TERMASUK REKAP JADWAL PETUGAS DAPAT DIUNDUH)
+     * ========================================================================== */
+    function getUpcomingLiturgies(limit = 4) {
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const sorted = [...state.calendar].sort((a, b) => {
+        const da = parseIndonesianDate(a.tanggal);
+        const db = parseIndonesianDate(b.tanggal);
+        return (da ? da.getTime() : 0) - (db ? db.getTime() : 0);
+      });
+      const upcoming = sorted.filter(item => {
+        const d = parseIndonesianDate(item.tanggal);
+        return !d || d >= today;
+      });
+      return (upcoming.length > 0 ? upcoming : sorted).slice(0, limit);
+    }
+
+    function renderBerandaHTML() {
+      const upcoming = getUpcomingLiturgies(4);
+      const nextLit = upcoming[0] || state.calendar[0];
+      const nextColor = nextLit ? getLiturgicalColorStyle(nextLit.warna) : getLiturgicalColorStyle('Putih');
+
+      const totalMisa = state.calendar.length;
+      const terjadwalCount = state.calendar.filter(c => c.statusJadwal === 'Terjadwal' || c.lektor || c.pemazmur || c.romo).length;
+      const menungguCount = Math.max(0, totalMisa - terjadwalCount);
+      const pinnedWarta = state.announcements.slice(0, 3);
+
+      return `
+        <div class="space-y-6">
+          <!-- HERO BANNER -->
+          <section class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-burgundy via-burgundy-dark to-[#3E0A0F] text-parchment p-5 sm:p-8 border-2 border-liturgyGold/50 shadow-card">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+              <div class="space-y-3 max-w-2xl">
+                <div class="flex items-center gap-3">
+                  <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-parchment border-2 border-liturgyGold p-0.5 shadow-md shrink-0 overflow-hidden">
+                    ${renderLogoHTML('w-full h-full')}
+                  </div>
+                  <div>
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-liturgyGold/20 border border-liturgyGold/40 text-liturgyGold-light text-[11px] font-bold">
+                      <i data-lucide="sparkles" class="w-3 h-3"></i> ${escapeHtml(state.config.parishMotto)}
+                    </span>
+                    <h2 class="font-sacred font-bold text-lg sm:text-2xl md:text-3xl text-parchment mt-1 leading-snug">
+                      ${escapeHtml(state.config.parishName)}
+                    </h2>
+                  </div>
+                </div>
+                <p class="text-xs sm:text-sm text-parchment/85 leading-relaxed">
+                  Pusat informasi penanggalan liturgi Katolik, bacaan Ekaristi &amp; Mazmur Tanggapan Edisi Baru, jadwal petugas altar, katalog lagu liturgi, serta warta paroki untuk umat dan petugas pelayanan.
+                </p>
+                <div class="flex flex-wrap gap-2 pt-1">
+                  <button onclick="navigateTo('kalender')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-liturgyGold hover:bg-liturgyGold-light text-burgundy-dark font-bold text-xs shadow-sm transition-all">
+                    <i data-lucide="calendar-days" class="w-4 h-4"></i> Lihat Kalender Liturgi
+                  </button>
+                  <button onclick="navigateTo('lagu')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-parchment/25 text-parchment font-semibold text-xs transition-all">
+                    <i data-lucide="music" class="w-4 h-4 text-liturgyGold-light"></i> Katalog Lagu (${state.songs.length})
+                  </button>
+                </div>
+              </div>
+
+              ${nextLit ? `
+                <div class="bg-parchment text-charcoal rounded-2xl p-4 sm:p-5 border-2 border-liturgyGold shadow-lg lg:w-96 shrink-0 space-y-2.5">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-burgundy">Perayaan Terdekat</span>
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${nextColor.bg} ${nextColor.text} ${nextColor.border}">
+                      <span class="w-2 h-2 rounded-full ${nextColor.dot}"></span> ${escapeHtml(nextColor.label)}
+                    </span>
+                  </div>
+                  <div class="text-xs font-bold text-burgundy-dark flex items-center gap-1.5">
+                    <i data-lucide="calendar" class="w-3.5 h-3.5 text-liturgyGold-dark"></i>
+                    <span>${escapeHtml(formatFullIndonesianDate(nextLit.tanggal, nextLit.hari))}</span>
+                  </div>
+                  <h3 class="font-sacred font-bold text-sm sm:text-base text-charcoal leading-snug">${escapeHtml(nextLit.perayaan)}</h3>
+                  <div class="text-[11px] text-charcoal/75 space-y-1 bg-parchmentDark/60 p-2.5 rounded-xl">
+                    <div><strong>Bacaan I:</strong> ${escapeHtml(nextLit.bacaan1)}</div>
+                    <div><strong>Mazmur:</strong> ${escapeHtml(nextLit.mazmurBaru || nextLit.mazmurLama)}</div>
+                    <div><strong>Injil:</strong> ${escapeHtml(nextLit.injil)}</div>
+                  </div>
+                  <button onclick="openLiturgyDetail(${nextLit.no})" class="w-full py-2 rounded-xl bg-burgundy hover:bg-burgundy-dark text-parchment text-xs font-bold transition-colors">
+                    Lihat Bacaan &amp; Petugas Tugas
+                  </button>
+                </div>
+              ` : ''}
+            </div>
+          </section>
+
+          <!-- REKAP JADWAL PETUGAS LITURGI LENGKAP (DAPAT DIUNDUH) -->
+          <section class="bg-white rounded-3xl border border-liturgyGold/40 p-5 sm:p-6 shadow-card space-y-4">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-charcoal/10 pb-4">
+              <div>
+                <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-burgundy-soft text-burgundy text-[11px] font-bold mb-1">
+                  <i data-lucide="clipboard-check" class="w-3.5 h-3.5"></i> Rekapitulasi Resmi Seksi Liturgi
+                </div>
+                <h3 class="font-sacred font-bold text-base sm:text-xl text-burgundy">Rekap Jadwal Petugas Liturgi Lengkap</h3>
+                <p class="text-xs text-charcoal/70 mt-0.5">Unduh daftar lengkap petugas Misa (Romo, Prodiakon, Lektor, Pemazmur, Organis, Koor, Misdinar, Kolektan, Keamanan) dalam format Excel, PDF/Cetak, atau CSV.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 shrink-0">
+                <button onclick="openPetugasRecapModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-parchment hover:bg-parchmentDark border border-burgundy/25 text-burgundy text-xs font-bold transition-all">
+                  <i data-lucide="eye" class="w-3.5 h-3.5"></i> Pratinjau Lengkap
+                </button>
+                <button onclick="downloadPetugasExcel()" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow-xs transition-all">
+                  <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i> Unduh Excel (.xls)
+                </button>
+                <button onclick="printPetugasRecapPDF()" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-burgundy hover:bg-burgundy-dark text-parchment text-xs font-bold shadow-xs transition-all">
+                  <i data-lucide="printer" class="w-3.5 h-3.5 text-liturgyGold-light"></i> Cetak / PDF
+                </button>
+                <button onclick="downloadPetugasCSV()" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-liturgyGold hover:bg-liturgyGold-light text-burgundy-dark text-xs font-bold shadow-xs transition-all">
+                  <i data-lucide="download" class="w-3.5 h-3.5"></i> CSV
+                </button>
+              </div>
+            </div>
+
+            <!-- Ringkasan Statistik Tugas -->
+            <div class="grid grid-cols-3 gap-2.5 sm:gap-4">
+              <div class="p-3 sm:p-4 rounded-2xl bg-emerald-50 border border-emerald-200">
+                <div class="text-[11px] font-semibold text-emerald-800">Sudah Terjadwal</div>
+                <div class="font-sacred font-bold text-xl sm:text-2xl text-emerald-900 mt-0.5">${terjadwalCount} <span class="text-xs font-sans font-normal">Perayaan</span></div>
+              </div>
+              <div class="p-3 sm:p-4 rounded-2xl bg-amber-50 border border-amber-200">
+                <div class="text-[11px] font-semibold text-amber-800">Menunggu Jadwal</div>
+                <div class="font-sacred font-bold text-xl sm:text-2xl text-amber-900 mt-0.5">${menungguCount} <span class="text-xs font-sans font-normal">Perayaan</span></div>
+              </div>
+              <div class="p-3 sm:p-4 rounded-2xl bg-burgundy-soft border border-burgundy/20">
+                <div class="text-[11px] font-semibold text-burgundy">Total Kalender</div>
+                <div class="font-sacred font-bold text-xl sm:text-2xl text-burgundy-dark mt-0.5">${totalMisa} <span class="text-xs font-sans font-normal">Perayaan</span></div>
+              </div>
+            </div>
+
+            <!-- Cuplikan Tabel Petugas Terdekat -->
+            <div class="overflow-x-auto rounded-2xl border border-charcoal/10">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="bg-burgundy text-parchment">
+                    <th class="p-3 font-bold">Hari, Tanggal &amp; Perayaan</th>
+                    <th class="p-3 font-bold">Romo &amp; Prodiakon</th>
+                    <th class="p-3 font-bold">Lektor &amp; Pemazmur</th>
+                    <th class="p-3 font-bold">Koor &amp; Organis</th>
+                    <th class="p-3 font-bold">Misdinar &amp; Kolektan</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-charcoal/10">
+                  ${upcoming.map(item => `
+                    <tr class="hover:bg-parchment/70 transition-colors">
+                      <td class="p-3 align-top">
+                        <div class="font-bold text-burgundy">${escapeHtml(formatFullIndonesianDate(item.tanggal, item.hari))}</div>
+                        <div class="font-semibold text-charcoal mt-0.5">${escapeHtml(item.perayaan)}</div>
+                      </td>
+                      <td class="p-3 align-top text-charcoal/85">
+                        <div><strong>Romo:</strong> ${escapeHtml(item.romo || '-')}</div>
+                        <div><strong>Prodiakon:</strong> ${escapeHtml(item.prodiakon || '-')}</div>
+                      </td>
+                      <td class="p-3 align-top text-charcoal/85">
+                        <div><strong>Lektor:</strong> ${escapeHtml(item.lektor || '-')}</div>
+                        <div><strong>Pemazmur:</strong> ${escapeHtml(item.pemazmur || '-')}</div>
+                      </td>
+                      <td class="p-3 align-top text-charcoal/85">
+                        <div><strong>Koor:</strong> ${escapeHtml(item.koor || '-')}</div>
+                        <div><strong>Organis:</strong> ${escapeHtml(item.organis || '-')}</div>
+                      </td>
+                      <td class="p-3 align-top text-charcoal/85">
+                        <div><strong>Misdinar:</strong> ${escapeHtml(item.misdinar || '-')}</div>
+                        <div><strong>Kolektan:</strong> ${escapeHtml(item.kolektan || '-')}</div>
+                      </td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- WARTA PAROKI TERBARU -->
+          <section class="space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="font-sacred font-bold text-base sm:text-lg text-burgundy flex items-center gap-2">
+                <i data-lucide="megaphone" class="w-5 h-5 text-liturgyGold-dark"></i> Warta Paroki &amp; Pengumuman Liturgi
+              </h3>
+              <button onclick="navigateTo('warta')" class="text-xs font-bold text-burgundy hover:underline">Lihat Semua →</button>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              ${pinnedWarta.map(w => `
+                <article class="bg-white rounded-2xl border border-charcoal/10 p-4 shadow-card flex flex-col justify-between space-y-3">
+                  <div class="space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="px-2.5 py-0.5 rounded-full bg-liturgyGold-soft text-liturgyGold-dark text-[11px] font-bold">${escapeHtml(w.kategori)}</span>
+                      <span class="text-[11px] text-charcoal/60 font-medium">${escapeHtml(formatFullIndonesianDate(w.tanggal))}</span>
+                    </div>
+                    <h4 class="font-bold text-sm text-charcoal leading-snug">${escapeHtml(w.judul)}</h4>
+                    <p class="text-xs text-charcoal/75 line-clamp-3 leading-relaxed">${escapeHtml(w.isi)}</p>
+                  </div>
+                  <button onclick="navigateTo('warta')" class="text-xs font-bold text-burgundy hover:text-burgundy-dark text-left">Baca Selengkapnya →</button>
+                </article>
+              `).join('')}
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    /* ==========================================================================
+     * 7. HALAMAN KALENDER LITURGI (LENGKAP HARI, TANGGAL BULAN TAHUN)
+     * ========================================================================== */
+    function getFilteredCalendar() {
+      return state.calendar.filter(item => {
+        const yr = extractYear(item.tanggal);
+        if (state.calFilter.year !== 'ALL' && yr !== state.calFilter.year) return false;
+        if (state.calFilter.masa !== 'ALL' && item.masa !== state.calFilter.masa) return false;
+        if (state.calFilter.warna !== 'ALL' && !String(item.warna).toLowerCase().includes(state.calFilter.warna.toLowerCase())) return false;
+        if (state.calFilter.status !== 'ALL' && item.statusJadwal !== state.calFilter.status) return false;
+        if (state.calFilter.search) {
+          const q = state.calFilter.search.toLowerCase();
+          const hay = [
+            formatFullIndonesianDate(item.tanggal, item.hari), item.perayaan, item.masa,
+            item.bacaan1, item.mazmurBaru, item.injil, item.lektor, item.pemazmur,
+            item.koor, item.romo, item.prodiakon, item.misdinar
+          ].join(' ').toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderKalenderHTML() {
+      const years = [...new Set(state.calendar.map(c => extractYear(c.tanggal)))].sort();
+      const masas = [...new Set(state.calendar.map(c => c.masa).filter(Boolean))];
+      const filtered = getFilteredCalendar();
+
+      return `
+        <div class="space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="font-sacred font-bold text-xl sm:text-2xl text-burgundy">Kalender Liturgi &amp; Petugas Misa</h2>
+              <p class="text-xs text-charcoal/70">Penanggalan Liturgi lengkap (Hari, Tanggal, Bulan, Tahun), Bacaan Kitab Suci, Mazmur Edisi Baru &amp; Petugas Tugas</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="state.calFilter.view='cards'; renderActivePage()"
+                class="px-3 py-2 rounded-xl text-xs font-bold border ${state.calFilter.view === 'cards' ? 'bg-burgundy text-parchment border-burgundy' : 'bg-white text-charcoal border-charcoal/15'}">
+                Mode Kartu
+              </button>
+              <button onclick="state.calFilter.view='table'; renderActivePage()"
+                class="px-3 py-2 rounded-xl text-xs font-bold border ${state.calFilter.view === 'table' ? 'bg-burgundy text-parchment border-burgundy' : 'bg-white text-charcoal border-charcoal/15'}">
+                Mode Tabel
+              </button>
+            </div>
+          </div>
+
+          <!-- Filter Bar -->
+          <div class="bg-white rounded-2xl border border-charcoal/10 p-4 shadow-card grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+            <input type="text" value="${escapeHtml(state.calFilter.search)}"
+              oninput="state.calFilter.search=this.value; renderActivePage()"
+              placeholder="Cari tanggal, perayaan, bacaan, petugas..."
+              class="lg:col-span-2 px-3.5 py-2 rounded-xl border border-charcoal/15 text-xs focus:outline-none focus:border-burgundy" />
+
+            <select onchange="state.calFilter.year=this.value; renderActivePage()" class="px-3 py-2 rounded-xl border border-charcoal/15 text-xs bg-white">
+              <option value="ALL">Semua Tahun (${years.join(', ')})</option>
+              ${years.map(y => `<option value="${y}" ${state.calFilter.year === y ? 'selected' : ''}>Tahun ${y}</option>`).join('')}
+            </select>
+
+            <select onchange="state.calFilter.masa=this.value; renderActivePage()" class="px-3 py-2 rounded-xl border border-charcoal/15 text-xs bg-white">
+              <option value="ALL">Semua Masa Liturgi</option>
+              ${masas.map(m => `<option value="${escapeHtml(m)}" ${state.calFilter.masa === m ? 'selected' : ''}>${escapeHtml(m)}</option>`).join('')}
+            </select>
+
+            <select onchange="state.calFilter.warna=this.value; renderActivePage()" class="px-3 py-2 rounded-xl border border-charcoal/15 text-xs bg-white">
+              <option value="ALL">Semua Warna Liturgi</option>
+              ${['Putih', 'Hijau', 'Ungu', 'Merah', 'Merah Muda'].map(w => `<option value="${w}" ${state.calFilter.warna === w ? 'selected' : ''}>Warna ${w}</option>`).join('')}
+            </select>
+          </div>
+
+          <div class="text-xs text-charcoal/70 font-medium">Menampilkan <strong>${filtered.length}</strong> dari ${state.calendar.length} perayaan liturgi</div>
+
+          ${filtered.length === 0 ? `
+            <div class="bg-white rounded-3xl p-10 text-center border border-charcoal/10 space-y-2">
+              <p class="font-bold text-sm text-burgundy">Tidak ada jadwal liturgi yang cocok dengan filter.</p>
+              <button onclick="state.calFilter={year:'ALL',masa:'ALL',warna:'ALL',status:'ALL',search:'',view:state.calFilter.view}; renderActivePage()"
+                class="px-4 py-2 rounded-xl bg-burgundy text-parchment text-xs font-bold">Reset Filter</button>
+            </div>
+          ` : state.calFilter.view === 'table' ? `
+            <div class="bg-white rounded-2xl border border-charcoal/10 shadow-card overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="bg-burgundy text-parchment">
+                    <th class="p-3">Hari, Tanggal Bulan Tahun</th>
+                    <th class="p-3">Perayaan &amp; Masa</th>
+                    <th class="p-3">Warna</th>
+                    <th class="p-3">Bacaan &amp; Mazmur</th>
+                    <th class="p-3">Petugas Utama</th>
+                    <th class="p-3 text-right">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-charcoal/10">
+                  ${filtered.map(item => {
+                    const col = getLiturgicalColorStyle(item.warna);
+                    return `
+                      <tr class="hover:bg-parchment/70">
+                        <td class="p-3 font-bold text-burgundy whitespace-nowrap">${escapeHtml(formatFullIndonesianDate(item.tanggal, item.hari))}</td>
+                        <td class="p-3">
+                          <div class="font-bold text-charcoal">${escapeHtml(item.perayaan)}</div>
+                          <div class="text-[11px] text-charcoal/65">${escapeHtml(item.masa)} • ${escapeHtml(item.tingkat)}</div>
+                        </td>
+                        <td class="p-3">
+                          <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${col.bg} ${col.text} ${col.border}">
+                            <span class="w-2 h-2 rounded-full ${col.dot}"></span> ${escapeHtml(col.label)}
+                          </span>
+                        </td>
+                        <td class="p-3 text-[11px]">
+                          <div><strong>B1:</strong> ${escapeHtml(item.bacaan1)} | <strong>Injil:</strong> ${escapeHtml(item.injil)}</div>
+                          <div class="text-burgundy"><strong>Mzm:</strong> ${escapeHtml(item.mazmurBaru || item.mazmurLama)}</div>
+                        </td>
+                        <td class="p-3 text-[11px]">
+                          <div><strong>Romo:</strong> ${escapeHtml(item.romo || '-')}</div>
+                          <div><strong>Lektor:</strong> ${escapeHtml(item.lektor || '-')}</div>
+                        </td>
+                        <td class="p-3 text-right whitespace-nowrap">
+                          <button onclick="openLiturgyDetail(${item.no})" class="px-3 py-1.5 rounded-lg bg-burgundy text-parchment font-bold text-[11px]">Detail</button>
+                        </td>
+                      </tr>`;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          ` : `
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              ${filtered.map(item => {
+                const col = getLiturgicalColorStyle(item.warna);
+                return `
+                  <article class="bg-white rounded-3xl border border-charcoal/10 p-5 shadow-card flex flex-col justify-between space-y-4 hover:border-liturgyGold transition-all">
+                    <div class="space-y-2.5">
+                      <div class="flex items-start justify-between gap-2">
+                        <span class="text-xs font-bold text-burgundy flex items-center gap-1.5">
+                          <i data-lucide="calendar" class="w-3.5 h-3.5 text-liturgyGold-dark"></i>
+                          ${escapeHtml(formatFullIndonesianDate(item.tanggal, item.hari))}
+                        </span>
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold border shrink-0 ${col.bg} ${col.text} ${col.border}">
+                          <span class="w-2 h-2 rounded-full ${col.dot}"></span> ${escapeHtml(col.label)}
+                        </span>
+                      </div>
+                      <div>
+                        <span class="text-[11px] font-semibold text-charcoal/60">${escapeHtml(item.masa)} • ${escapeHtml(item.tingkat)}</span>
+                        <h3 class="font-sacred font-bold text-base text-charcoal mt-0.5 leading-snug">${escapeHtml(item.perayaan)}</h3>
+                      </div>
+                      <div class="p-3 rounded-2xl bg-parchment space-y-1 text-xs">
+                        <div><strong>Bacaan I:</strong> ${escapeHtml(item.bacaan1)}</div>
+                        <div><strong>Mazmur:</strong> ${escapeHtml(item.mazmurBaru || item.mazmurLama)}</div>
+                        ${item.bacaan2 && item.bacaan2 !== '-' ? `<div><strong>Bacaan II:</strong> ${escapeHtml(item.bacaan2)}</div>` : ''}
+                        <div><strong>Injil:</strong> ${escapeHtml(item.injil)}</div>
+                      </div>
+                      <div class="grid grid-cols-2 gap-2 text-[11px] text-charcoal/80">
+                        <div><strong>Romo:</strong> ${escapeHtml(item.romo || 'Menunggu')}</div>
+                        <div><strong>Lektor:</strong> ${escapeHtml(item.lektor || 'Menunggu')}</div>
+                        <div><strong>Pemazmur:</strong> ${escapeHtml(item.pemazmur || 'Menunggu')}</div>
+                        <div><strong>Koor:</strong> ${escapeHtml(item.koor || 'Menunggu')}</div>
+                      </div>
+                    </div>
+                    <div class="flex items-center justify-between gap-2 pt-2 border-t border-charcoal/10">
+                      <button onclick="openLiturgyDetail(${item.no})" class="flex-1 py-2 rounded-xl bg-burgundy hover:bg-burgundy-dark text-parchment text-xs font-bold">
+                        Detail Lengkap &amp; Semua Petugas
+                      </button>
+                      <button onclick="shareLiturgyWhatsApp(${item.no})" title="Bagikan ke WhatsApp" class="p-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200">
+                        <i data-lucide="share-2" class="w-4 h-4"></i>
+                      </button>
+                    </div>
+                  </article>`;
+              }).join('')}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function openLiturgyDetail(no) {
+      const item = state.calendar.find(c => Number(c.no) === Number(no));
+      if (!item) return;
+      const fullDate = formatFullIndonesianDate(item.tanggal, item.hari);
+      const col = getLiturgicalColorStyle(item.warna);
+
+      openModal(
+        item.perayaan,
+        `${fullDate} • ${item.masa} (${col.label})`,
+        `
+          <div class="space-y-4 text-xs">
+            <div class="p-3.5 rounded-2xl bg-white border border-liturgyGold/40 space-y-1.5">
+              <div class="font-bold text-burgundy text-sm mb-1">Bacaan Liturgi &amp; Mazmur Tanggapan</div>
+              <div><strong>Bacaan I:</strong> ${escapeHtml(item.bacaan1)}</div>
+              <div><strong>Mazmur Edisi Baru:</strong> ${escapeHtml(item.mazmurBaru || '-')}</div>
+              <div><strong>Mazmur Edisi Lama:</strong> ${escapeHtml(item.mazmurLama || '-')}</div>
+              <div><strong>Bacaan II:</strong> ${escapeHtml(item.bacaan2 || '-')}</div>
+              <div><strong>Bacaan Injil:</strong> ${escapeHtml(item.injil)}</div>
+            </div>
+
+            <div class="p-3.5 rounded-2xl bg-white border border-charcoal/10 space-y-2">
+              <div class="font-bold text-burgundy text-sm">Daftar Petugas Liturgi</div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div class="p-2 rounded-xl bg-parchment"><strong>Romo Selebran:</strong><br/>${escapeHtml(item.romo || 'Belum terjadwal')}</div>
+                <div class="p-2 rounded-xl bg-parchment"><strong>Prodiakon:</strong><br/>${escapeHtml(item.prodiakon || 'Belum terjadwal')}</div>
+                <div class="p-2 rounded-xl bg-parchment"><strong>Lektor:</strong><br/>${escapeHtml(item.lektor || 'Belum terjadwal')}</div>
+                <div class="p-2 rounded-xl bg-parchment"><strong>Pemazmur:</strong><br/>${escapeHtml(item.pemazmur || 'Belum terjadwal')}</div>
+                <div class="p-2 rounded-xl bg-parchment"><strong>Organis:</strong><br/>${escapeHtml(item.organis || 'Belum terjadwal')}</div>
+                <div class="p-2 rounded-xl bg-parchment"><strong>Paduan Suara / Koor:</strong><br/>${escapeHtml(item.koor || 'Belum terjadwal')}</div>
+                <div class="p-2 rounded-xl bg-parchment"><strong>Putra-Putri Altar (Misdinar):</strong><br/>${escapeHtml(item.misdinar || 'Belum terjadwal')}</div>
+                <div class="p-2 rounded-xl bg-parchment"><strong>Kolektan:</strong><br/>${escapeHtml(item.kolektan || 'Belum terjadwal')}</div>
+                <div class="p-2 rounded-xl bg-parchment sm:col-span-2"><strong>Keamanan &amp; Parkir:</strong> ${escapeHtml(item.parkir || 'Belum terjadwal')}</div>
+              </div>
+              ${item.keterangan ? `<div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-950"><strong>Catatan:</strong> ${escapeHtml(item.keterangan)}</div>` : ''}
+            </div>
+          </div>
+        `,
+        `
+          <button onclick="shareLiturgyWhatsApp(${item.no})" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-700 text-white text-xs font-bold">
+            <i data-lucide="share-2" class="w-3.5 h-3.5"></i> Bagikan WhatsApp
+          </button>
+          <button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-charcoal text-white text-xs font-bold">Tutup</button>
+        `
+      );
+    }
+
+    function shareLiturgyWhatsApp(no) {
+      const item = state.calendar.find(c => Number(c.no) === Number(no));
+      if (!item) return;
+      const fullDate = formatFullIndonesianDate(item.tanggal, item.hari);
+      const text = [
+        `*${state.config.parishName}*`,
+        `📅 *${fullDate}*`,
+        `✝️ *${item.perayaan}* (${item.masa} - Warna ${item.warna})`,
+        ``,
+        `📖 *Bacaan:*`,
+        `• Bacaan I: ${item.bacaan1}`,
+        `• Mazmur: ${item.mazmurBaru || item.mazmurLama}`,
+        item.bacaan2 && item.bacaan2 !== '-' ? `• Bacaan II: ${item.bacaan2}` : '',
+        `• Injil: ${item.injil}`,
+        ``,
+        `🙏 *Petugas Liturgi:*`,
+        `• Romo: ${item.romo || '-'}`,
+        `• Prodiakon: ${item.prodiakon || '-'}`,
+        `• Lektor: ${item.lektor || '-'}`,
+        `• Pemazmur: ${item.pemazmur || '-'}`,
+        `• Organis: ${item.organis || '-'}`,
+        `• Koor: ${item.koor || '-'}`,
+        `• Misdinar: ${item.misdinar || '-'}`,
+        `• Kolektan: ${item.kolektan || '-'}`
+      ].filter(Boolean).join('\n');
+
+      window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+    }
+
+    /* ==========================================================================
+     * 8. KATALOG LAGU LITURGI (UNDUH TEKS .TXT & UNDUH PDF/PARTITUR SAJA)
+     * ========================================================================== */
+    function renderLaguHTML() {
+      const sumbers = [...new Set(state.songs.map(s => s.sumber).filter(Boolean))];
+      const bagians = [...new Set(state.songs.map(s => s.bagian).filter(Boolean))];
+
+      const filtered = state.songs.filter(s => {
+        if (state.songFilter.sumber !== 'ALL' && s.sumber !== state.songFilter.sumber) return false;
+        if (state.songFilter.bagian !== 'ALL' && s.bagian !== state.songFilter.bagian) return false;
+        if (state.songFilter.search) {
+          const q = state.songFilter.search.toLowerCase();
+          const hay = [s.nomor, s.judul, s.sumber, s.bagian, s.masa, s.lirik, s.penggunaan].join(' ').toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      return `
+        <div class="space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="font-sacred font-bold text-xl sm:text-2xl text-burgundy">Katalog Lagu &amp; Mazmur Liturgi (${state.songs.length})</h2>
+              <p class="text-xs text-charcoal/70">Unduh teks syair lagu (.txt), unduh partitur PDF/audio tertaut, atau unduh seluruh katalog lagu</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="downloadSongsExcel()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold">
+                <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i> Unduh Katalog (.xls)
+              </button>
+              <button onclick="printSongsPDF()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-burgundy hover:bg-burgundy-dark text-parchment text-xs font-bold">
+                <i data-lucide="printer" class="w-3.5 h-3.5 text-liturgyGold-light"></i> Cetak / PDF
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-charcoal/10 p-4 shadow-card grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <input type="text" value="${escapeHtml(state.songFilter.search)}"
+              oninput="state.songFilter.search=this.value; renderActivePage()"
+              placeholder="Cari nomor PS/MB, judul lagu, atau penggalan syair..."
+              class="px-3.5 py-2 rounded-xl border border-charcoal/15 text-xs focus:outline-none focus:border-burgundy" />
+
+            <select onchange="state.songFilter.sumber=this.value; renderActivePage()" class="px-3 py-2 rounded-xl border border-charcoal/15 text-xs bg-white">
+              <option value="ALL">Semua Buku Sumber</option>
+              ${sumbers.map(s => `<option value="${escapeHtml(s)}" ${state.songFilter.sumber === s ? 'selected' : ''}>${escapeHtml(s)}</option>`).join('')}
+            </select>
+
+            <select onchange="state.songFilter.bagian=this.value; renderActivePage()" class="px-3 py-2 rounded-xl border border-charcoal/15 text-xs bg-white">
+              <option value="ALL">Semua Bagian Misa</option>
+              ${bagians.map(b => `<option value="${escapeHtml(b)}" ${state.songFilter.bagian === b ? 'selected' : ''}>${escapeHtml(b)}</option>`).join('')}
+            </select>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${filtered.map(s => {
+              const directLink = getDirectDownloadUrl(s.tautan);
+              return `
+                <article class="bg-white rounded-3xl border border-charcoal/10 p-5 shadow-card flex flex-col justify-between space-y-3">
+                  <div class="space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="px-3 py-1 rounded-full bg-burgundy text-liturgyGold-light text-xs font-bold">${escapeHtml(s.nomor)} • ${escapeHtml(s.sumber)}</span>
+                      <span class="px-2.5 py-0.5 rounded-full bg-liturgyGold-soft text-liturgyGold-dark text-[11px] font-bold">${escapeHtml(s.bagian)}</span>
+                    </div>
+                    <h3 class="font-sacred font-bold text-base text-charcoal leading-snug">${escapeHtml(s.judul)}</h3>
+                    <div class="text-[11px] text-charcoal/65">
+                      <span><strong>Masa:</strong> ${escapeHtml(s.masa || 'Umum')}</span> •
+                      <span><strong>Nada Dasar:</strong> ${escapeHtml(s.nada || '-')}</span>
+                    </div>
+                    ${s.penggunaan ? `<p class="text-[11px] text-burgundy font-medium">${escapeHtml(s.penggunaan)}</p>` : ''}
+                    <pre class="whitespace-pre-wrap font-sans text-xs text-charcoal/85 bg-parchment p-3 rounded-2xl border border-charcoal/10 leading-relaxed">${escapeHtml(s.lirik)}</pre>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-2 pt-1">
+                    <button onclick="downloadSongTxt('${escapeHtml(s.id)}')"
+                      class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-burgundy hover:bg-burgundy-dark text-parchment text-xs font-bold transition-all">
+                      <i data-lucide="file-text" class="w-3.5 h-3.5 text-liturgyGold-light"></i> Unduh Teks (.txt)
+                    </button>
+                    ${directLink ? `
+                      <a href="${escapeHtml(directLink)}" target="_blank" rel="noopener" download
+                        class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition-all">
+                        <i data-lucide="download" class="w-3.5 h-3.5"></i> Unduh PDF / Partitur
+                      </a>
+                    ` : ''}
+                  </div>
+                </article>`;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function downloadSongTxt(id) {
+      const s = state.songs.find(item => item.id === id);
+      if (!s) return;
+      const content = [
+        state.config.parishName.toUpperCase(),
+        '==================================================',
+        `Nomor Lagu   : ${s.nomor} (${s.sumber})`,
+        `Judul Lagu   : ${s.judul}`,
+        `Bagian Misa  : ${s.bagian}`,
+        `Masa Liturgi : ${s.masa || '-'}`,
+        `Nada Dasar   : ${s.nada || '-'}`,
+        s.penggunaan ? `Keterangan   : ${s.penggunaan}` : '',
+        '--------------------------------------------------',
+        'SYAIR / LIRIK LAGU:',
+        '',
+        s.lirik,
+        '',
+        `Diunduh pada: ${formatFullIndonesianDate(new Date())}`
+      ].filter(v => v !== null).join('\n');
+
+      const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+      triggerBlobDownload(blob, `${s.nomor.replace(/\s+/g, '_')}_${s.judul.slice(0, 25).replace(/[^a-zA-Z0-9]/g, '_')}.txt`);
+      showToast(`Teks lagu "${s.judul}" berhasil diunduh.`, 'success');
+    }
+
+    /* ==========================================================================
+     * 9. DOKUMEN & TPE, WARTA PAROKI, JADWAL MISA & DOA
+     * ========================================================================== */
+    function renderDokumenHTML() {
+      return `
+        <div class="space-y-5">
+          <div>
+            <h2 class="font-sacred font-bold text-xl sm:text-2xl text-burgundy">Dokumen Liturgi &amp; Pedoman TPE</h2>
+            <p class="text-xs text-charcoal/70">Panduan resmi Tata Perayaan Ekaristi, Pedoman Umum Misale Romawi, dan Ibadat Sabda</p>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${state.documents.map(d => {
+              const safeUrl = isBlockedSpreadsheetUrl(d.tautan) ? '' : getDirectDownloadUrl(d.tautan);
+              return `
+                <article class="bg-white rounded-3xl border border-charcoal/10 p-5 shadow-card flex flex-col justify-between space-y-3">
+                  <div class="space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="px-2.5 py-0.5 rounded-full bg-burgundy-soft text-burgundy text-[11px] font-bold">${escapeHtml(d.kategori)}</span>
+                      <span class="text-[11px] text-charcoal/60 font-semibold">${escapeHtml(d.tahun || '')}</span>
+                    </div>
+                    <h3 class="font-sacred font-bold text-base text-charcoal leading-snug">${escapeHtml(d.judul)}</h3>
+                    <p class="text-xs text-charcoal/75 leading-relaxed">${escapeHtml(d.ringkasan)}</p>
+                  </div>
+                  ${safeUrl ? `
+                    <a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener"
+                      class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-burgundy hover:bg-burgundy-dark text-parchment text-xs font-bold w-fit">
+                      <i data-lucide="external-link" class="w-3.5 h-3.5 text-liturgyGold-light"></i> Buka / Unduh Dokumen
+                    </a>
+                  ` : `<span class="text-[11px] text-charcoal/50 italic">Tersedia di Sekretariat / Seksi Liturgi Paroki</span>`}
+                </article>`;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderWartaHTML() {
+      return `
+        <div class="space-y-5">
+          <div>
+            <h2 class="font-sacred font-bold text-xl sm:text-2xl text-burgundy">Warta Paroki &amp; Pengumuman Liturgi</h2>
+            <p class="text-xs text-charcoal/70">Informasi kegiatan liturgi, sakramen, latihan koor, dan pelayanan kategorial</p>
+          </div>
+          <div class="space-y-3">
+            ${state.announcements.map(a => `
+              <article class="bg-white rounded-3xl border ${a.pinned ? 'border-liturgyGold' : 'border-charcoal/10'} p-5 shadow-card space-y-2">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex items-center gap-2">
+                    ${a.pinned ? `<span class="px-2.5 py-0.5 rounded-full bg-burgundy text-liturgyGold-light text-[11px] font-bold">Pengumuman Utama</span>` : ''}
+                    <span class="px-2.5 py-0.5 rounded-full bg-liturgyGold-soft text-liturgyGold-dark text-[11px] font-bold">${escapeHtml(a.kategori)}</span>
+                  </div>
+                  <span class="text-xs text-charcoal/65 font-semibold">${escapeHtml(formatFullIndonesianDate(a.tanggal))}</span>
+                </div>
+                <h3 class="font-sacred font-bold text-base sm:text-lg text-charcoal">${escapeHtml(a.judul)}</h3>
+                <p class="text-xs sm:text-sm text-charcoal/80 leading-relaxed whitespace-pre-line">${escapeHtml(a.isi)}</p>
+              </article>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderMisaHTML() {
+      const links = (state.config.extraLinks || []).filter(l => l.active && !isBlockedSpreadsheetUrl(l.url));
+      return `
+        <div class="space-y-6">
+          <div>
+            <h2 class="font-sacred font-bold text-xl sm:text-2xl text-burgundy">Jadwal Perayaan Ekaristi &amp; Kumpulan Doa</h2>
+            <p class="text-xs text-charcoal/70">Jadwal Misa mingguan/harian paroki serta doa persiapan petugas liturgi</p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            ${(state.config.routineMasses || []).map(m => `
+              <div class="bg-white rounded-3xl border border-charcoal/10 p-5 shadow-card space-y-2">
+                <span class="inline-block px-3 py-1 rounded-full bg-burgundy text-liturgyGold-light text-xs font-bold">${escapeHtml(m.waktu)}</span>
+                <h3 class="font-sacred font-bold text-base text-charcoal">${escapeHtml(m.hari)}</h3>
+                <div class="text-xs font-semibold text-burgundy">${escapeHtml(m.jenis)}</div>
+                <p class="text-xs text-charcoal/70">${escapeHtml(m.catatan)}</p>
+              </div>
+            `).join('')}
+          </div>
+
+          <!-- Kumpulan Doa -->
+          <div class="bg-white rounded-3xl border border-liturgyGold/40 p-5 sm:p-6 shadow-card space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="font-sacred font-bold text-base sm:text-lg text-burgundy">Kumpulan Doa Liturgi &amp; Devosi</h3>
+              <div class="flex items-center gap-1.5">
+                <button onclick="prayerFontSize=Math.max(13, prayerFontSize-1); renderActivePage()" class="px-2.5 py-1 rounded-lg bg-parchment border border-charcoal/15 text-xs font-bold">A-</button>
+                <button onclick="prayerFontSize=Math.min(20, prayerFontSize+1); renderActivePage()" class="px-2.5 py-1 rounded-lg bg-parchment border border-charcoal/15 text-xs font-bold">A+</button>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              ${CATHOLIC_PRAYERS.map(p => `
+                <div class="p-4 rounded-2xl bg-parchment border border-charcoal/10 space-y-2">
+                  <div class="font-sacred font-bold text-sm text-burgundy">${escapeHtml(p.judul)}</div>
+                  <div class="text-[11px] text-charcoal/65">${escapeHtml(p.subjudul)}</div>
+                  <p style="font-size:${prayerFontSize}px" class="text-charcoal/90 leading-relaxed whitespace-pre-line">${escapeHtml(p.teks)}</p>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          ${links.length > 0 ? `
+            <div class="bg-white rounded-3xl border border-charcoal/10 p-5 shadow-card space-y-3">
+              <h3 class="font-sacred font-bold text-sm text-burgundy">Tautan Rujukan Liturgi Katolik</h3>
+              <div class="flex flex-wrap gap-2">
+                ${links.map(l => `
+                  <a href="${escapeHtml(l.url)}" target="_blank" rel="noopener"
+                    class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-parchment hover:bg-liturgyGold-soft border border-liturgyGold/40 text-xs font-bold text-burgundy">
+                    <i data-lucide="external-link" class="w-3.5 h-3.5"></i> ${escapeHtml(l.label)}
+                  </a>
+                `).join('')}
+              </div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    /* ==========================================================================
+     * 10. PANEL ADMIN (TERMASUK UPLOAD & PUBLIKASI PERMANEN DI TAB 5)
+     * ========================================================================== */
+    function renderAdminHTML() {
+      if (!state.isAdminLoggedIn) {
+        return `
+          <div class="max-w-md mx-auto my-8 bg-white rounded-3xl border-2 border-liturgyGold/60 p-6 sm:p-8 shadow-card space-y-5">
+            <div class="text-center space-y-2">
+              <div class="w-16 h-16 mx-auto rounded-full bg-parchment border-2 border-liturgyGold overflow-hidden">
+                ${renderLogoHTML('w-full h-full')}
+              </div>
+              <h2 class="font-sacred font-bold text-xl text-burgundy">Masuk Pengelola Liturgi</h2>
+              <p class="text-xs text-charcoal/70">Silakan masukkan nama pengguna dan kata sandi pengurus Seksi Liturgi.</p>
+            </div>
+            <form onsubmit="handleAdminLogin(event)" class="space-y-3.5">
+              <div>
+                <label class="block text-xs font-bold text-charcoal mb-1">Nama Pengguna</label>
+                <input id="adminUserInput" type="text" required autocomplete="username"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-charcoal/20 text-sm focus:outline-none focus:border-burgundy" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-charcoal mb-1">Kata Sandi</label>
+                <input id="adminPassInput" type="password" required autocomplete="current-password"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-charcoal/20 text-sm focus:outline-none focus:border-burgundy" />
+              </div>
+              <button type="submit" class="w-full py-3 rounded-xl bg-burgundy hover:bg-burgundy-dark text-parchment font-bold text-sm shadow-sm transition-all">
+                Masuk ke Panel Admin
+              </button>
+            </form>
+          </div>
+        `;
+      }
+
+      const tabs = [
+        { id: 'jadwal', label: '1. Jadwal & Petugas' },
+        { id: 'warta', label: '2. Warta Paroki' },
+        { id: 'misa', label: '3. Misa Rutin' },
+        { id: 'lagu', label: '4. Lagu & Dokumen' },
+        { id: 'pengaturan', label: '5. Menu, Logo & DB' }
+      ];
+
+      return `
+        <div class="space-y-5">
+          <div class="bg-burgundy text-parchment rounded-3xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border border-liturgyGold/40">
+            <div>
+              <h2 class="font-sacred font-bold text-lg sm:text-xl text-liturgyGold-light">Panel Pengelola — ${escapeHtml(state.config.parishName)}</h2>
+              <p class="text-xs text-parchment/80">Kelola jadwal petugas, logo paroki, visibilitas menu, dan publikasikan permanen ke semua perangkat.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="state.adminTab='pengaturan'; renderActivePage()" class="px-3.5 py-2 rounded-xl bg-liturgyGold text-burgundy-dark text-xs font-bold">
+                Publikasikan Permanen
+              </button>
+              <button onclick="state.isAdminLoggedIn=false; updateBrandingUI(); navigateTo('beranda')" class="px-3.5 py-2 rounded-xl bg-burgundy-dark border border-parchment/25 text-xs font-semibold">
+                Keluar
+              </button>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
+            ${tabs.map(t => `
+              <button onclick="state.adminTab='${t.id}'; renderActivePage()"
+                class="px-4 py-2.5 rounded-xl text-xs font-bold whitespace-nowrap border transition-all ${
+                  state.adminTab === t.id ? 'bg-burgundy text-parchment border-burgundy' : 'bg-white text-charcoal border-charcoal/15 hover:border-liturgyGold'
+                }">
+                ${t.label}
+              </button>
+            `).join('')}
+          </div>
+
+          ${state.adminTab === 'jadwal' ? renderAdminJadwalTab() : ''}
+          ${state.adminTab === 'warta' ? renderAdminWartaTab() : ''}
+          ${state.adminTab === 'misa' ? renderAdminMisaTab() : ''}
+          ${state.adminTab === 'lagu' ? renderAdminLaguTab() : ''}
+          ${state.adminTab === 'pengaturan' ? renderAdminPengaturanTab() : ''}
+        </div>
+      `;
+    }
+
+    function handleAdminLogin(e) {
+      e.preventDefault();
+      const u = (document.getElementById('adminUserInput')?.value || '').trim();
+      const p = (document.getElementById('adminPassInput')?.value || '').trim();
+      if (u === state.config.adminUser && p === state.config.adminPass) {
+        state.isAdminLoggedIn = true;
+        updateBrandingUI();
+        renderActivePage();
+        showToast('Berhasil masuk sebagai Admin Seksi Liturgi.', 'success');
+      } else {
+        showToast('Nama pengguna atau kata sandi tidak sesuai.', 'warning');
+      }
+    }
+
+    function renderAdminJadwalTab() {
+      const list = state.calendar.filter(c => {
+        if (!adminScheduleSearch) return true;
+        const q = adminScheduleSearch.toLowerCase();
+        return [c.tanggal, c.perayaan, c.lektor, c.pemazmur, c.romo, c.koor].join(' ').toLowerCase().includes(q);
+      });
+
+      return `
+        <div class="bg-white rounded-3xl border border-charcoal/10 p-5 shadow-card space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <input type="text" value="${escapeHtml(adminScheduleSearch)}" oninput="adminScheduleSearch=this.value; renderActivePage()"
+              placeholder="Cari perayaan atau nama petugas..." class="px-3.5 py-2 rounded-xl border border-charcoal/15 text-xs sm:w-80" />
+            <button onclick="openScheduleEditModal(null)" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-burgundy text-parchment text-xs font-bold">
+              <i data-lucide="plus" class="w-4 h-4 text-liturgyGold-light"></i> Tambah Jadwal Liturgi
+            </button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-parchmentDark text-charcoal">
+                  <th class="p-3">Tanggal</th>
+                  <th class="p-3">Perayaan</th>
+                  <th class="p-3">Romo &amp; Lektor</th>
+                  <th class="p-3">Pemazmur &amp; Koor</th>
+                  <th class="p-3 text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-charcoal/10">
+                ${list.map(c => `
+                  <tr>
+                    <td class="p-3 font-bold text-burgundy whitespace-nowrap">${escapeHtml(formatFullIndonesianDate(c.tanggal, c.hari))}</td>
+                    <td class="p-3 font-semibold">${escapeHtml(c.perayaan)}</td>
+                    <td class="p-3 text-[11px]">Romo: ${escapeHtml(c.romo || '-')}<br/>Lektor: ${escapeHtml(c.lektor || '-')}</td>
+                    <td class="p-3 text-[11px]">Pemazmur: ${escapeHtml(c.pemazmur || '-')}<br/>Koor: ${escapeHtml(c.koor || '-')}</td>
+                    <td class="p-3 text-right whitespace-nowrap space-x-1">
+                      <button onclick="openScheduleEditModal(${c.no})" class="px-3 py-1.5 rounded-lg bg-burgundy text-parchment font-bold">Edit</button>
+                      <button onclick="deleteSchedule(${c.no})" class="px-2.5 py-1.5 rounded-lg bg-red-50 text-red-700 font-bold">Hapus</button>
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function openScheduleEditModal(no) {
+      const existing = no !== null ? state.calendar.find(c => Number(c.no) === Number(no)) : null;
+      const item = existing || {
+        no: state.calendar.reduce((m, c) => Math.max(m, Number(c.no) || 0), 0) + 1,
+        tanggal: '', hari: '', perayaan: '', masa: 'Masa Biasa', tingkat: 'Hari Minggu', warna: 'Hijau',
+        bacaan1: '', mazmurLama: '', mazmurBaru: '', bacaan2: '', injil: '',
+        statusJadwal: 'Terjadwal', lektor: '', pemazmur: '', organis: '', kolektan: '',
+        koor: '', misdinar: '', romo: '', prodiakon: '', parkir: '', keterangan: ''
+      };
+
+      openModal(
+        existing ? 'Edit Jadwal & Petugas Liturgi' : 'Tambah Jadwal Liturgi Baru',
+        existing ? formatFullIndonesianDate(item.tanggal, item.hari) : 'Isi tanggal, bacaan, dan petugas liturgi',
+        `
+          <form id="scheduleEditForm" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div>
+              <label class="font-bold block mb-1">Tanggal (misal: 27 December 2026 atau 2026-12-27)</label>
+              <input name="tanggal" value="${escapeHtml(item.tanggal)}" required class="w-full px-3 py-2 rounded-xl border border-charcoal/20" />
+            </div>
+            <div>
+              <label class="font-bold block mb-1">Hari (opsional, otomatis terdeteksi)</label>
+              <input name="hari" value="${escapeHtml(item.hari)}" class="w-full px-3 py-2 rounded-xl border border-charcoal/20" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="font-bold block mb-1">Nama Perayaan Liturgi</label>
+              <input name="perayaan" value="${escapeHtml(item.perayaan)}" required class="w-full px-3 py-2 rounded-xl border border-charcoal/20" />
+            </div>
+            <div>
+              <label class="font-bold block mb-1">Masa Liturgi</label>
+              <input name="masa" value="${escapeHtml(item.masa)}" class="w-full px-3 py-2 rounded-xl border border-charcoal/20" />
+            </div>
+            <div>
+              <label class="font-bold block mb-1">Warna Liturgi</label>
+              <select name="warna" class="w-full px-3 py-2 rounded-xl border border-charcoal/20 bg-white">
+                ${['Putih', 'Hijau', 'Ungu', 'Merah', 'Merah Muda', 'Hitam'].map(w => `<option value="${w}" ${item.warna === w ? 'selected' : ''}>${w}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="font-bold block mb-1">Bacaan I</label>
+              <input name="bacaan1" value="${escapeHtml(item.bacaan1)}" class="w-full px-3 py-2 rounded-xl border border-charcoal/20" />
+            </div>
+            <div>
+              <label class="font-bold block mb-1">Mazmur Tanggapan</label>
+              <input name="mazmurBaru" value="${escapeHtml(item.mazmurBaru || item.mazmurLama)}" class="w-full px-3 py-2 rounded-xl border border-charcoal/20" />
+            </div>
+            <div>
+              <label class="font-bold block mb-1">Bacaan II</label>
+              <input name="bacaan2" value="${escapeHtml(item.bacaan2)}" class="w-full px-3 py-2 rounded-xl border border-charcoal/20" />
+            </div>
+            <div>
+              <label class="font-bold block mb-1">Bacaan Injil</label>
+              <input name="injil" value="${escapeHtml(item.injil)}" class="w-full px-3 py-2 rounded-xl border border-charcoal/20" />
+            </div>
+            <div>
+              <label class="font-bold block mb-1">Romo Selebran</label>
+              <input name="romo" value="${escapeHtml(item.romo)}" class="w-full px-3 py-2 rounded-xl border border-charcoal/20" />
+            </div>
+            <div>
+              <label class="font-bold block mb-1">Prodiakon</label>
+              <input name="prodiakon" value="${escapeHtml(item.prodiakon)}" class="w-full px-3 py-2 rounded-xl border border-charcoal/20" />
+            </div>
+            <div>
+              <label class="font-bold block mb-1">Lektor</label>
+              <input name="lektor" value="${escapeHtml(item.lektor)}" class="w-full px-3 py-2 rounded-xl border border-charcoal/20" />
+            </div>
+            <div>
+              <label class="font-bold block mb-1">Pemazmur</label>
+              <input name="pemazmur" value="${escapeHtml(item.pemazmur)}" class="w-full px-3 py-2 rounded-xl border border-charcoal/20" />
+            </div>
+            <div>
+              <label class="font-bold block mb-1">Organis</label>
+              <input name="organis" value="${escapeHtml(item.organis)}" class="w-full px-3 py-2 rounded-xl border border-charcoal/20" />
+            </div>
+            <div>
+              <label class="font-bold block mb-1">Paduan Suara / Koor</label>
+              <input name="koor" value="${escapeHtml(item.koor)}" class="w-full px-3 py-2 rounded-xl border border-charcoal/20" />
+            </div>
+            <div>
+              <label class="font-bold block mb-1">Misdinar</label>
+              <input name="misdinar" value="${escapeHtml(item.misdinar)}" class="w-full px-3 py-2 rounded-xl border border-charcoal/20" />
+            </div>
+            <div>
+              <label class="font-bold block mb-1">Kolektan</label>
+              <input name="kolektan" value="${escapeHtml(item.kolektan)}" class="w-full px-3 py-2 rounded-xl border border-charcoal/20" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="font-bold block mb-1">Keamanan &amp; Parkir</label>
+              <input name="parkir" value="${escapeHtml(item.parkir)}" class="w-full px-3 py-2 rounded-xl border border-charcoal/20" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="font-bold block mb-1">Keterangan / Jam Misa</label>
+              <input name="keterangan" value="${escapeHtml(item.keterangan)}" class="w-full px-3 py-2 rounded-xl border border-charcoal/20" />
+            </div>
+          </form>
+        `,
+        `
+          <button onclick="saveScheduleForm(${item.no}, ${Boolean(existing)})" class="px-4 py-2 rounded-xl bg-burgundy text-parchment text-xs font-bold">Simpan Jadwal</button>
+          <button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-charcoal/15 text-charcoal text-xs font-bold">Batal</button>
+        `
+      );
+    }
+
+    function saveScheduleForm(no, isEdit) {
+      const form = document.getElementById('scheduleEditForm');
+      if (!form) return;
+      const fd = new FormData(form);
+      const updated = {
+        no,
+        tanggal: fd.get('tanggal') || '',
+        hari: fd.get('hari') || '',
+        perayaan: fd.get('perayaan') || '',
+        masa: fd.get('masa') || 'Masa Biasa',
+        tingkat: 'Hari Minggu',
+        warna: fd.get('warna') || 'Hijau',
+        bacaan1: fd.get('bacaan1') || '-',
+        mazmurLama: fd.get('mazmurBaru') || '-',
+        mazmurBaru: fd.get('mazmurBaru') || '-',
+        bacaan2: fd.get('bacaan2') || '-',
+        injil: fd.get('injil') || '-',
+        romo: fd.get('romo') || '',
+        prodiakon: fd.get('prodiakon') || '',
+        lektor: fd.get('lektor') || '',
+        pemazmur: fd.get('pemazmur') || '',
+        organis: fd.get('organis') || '',
+        koor: fd.get('koor') || '',
+        misdinar: fd.get('misdinar') || '',
+        kolektan: fd.get('kolektan') || '',
+        parkir: fd.get('parkir') || '',
+        keterangan: fd.get('keterangan') || ''
+      };
+      updated.statusJadwal = (updated.romo || updated.lektor || updated.pemazmur) ? 'Terjadwal' : 'Belum Terjadwal';
+
+      if (isEdit) {
+        const idx = state.calendar.findIndex(c => Number(c.no) === Number(no));
+        if (idx >= 0) state.calendar[idx] = { ...state.calendar[idx], ...updated };
+      } else {
+        state.calendar.unshift(updated);
+      }
+      state.lastUpdateDate = formatFullIndonesianDate(new Date());
+      saveStateToStorage();
+      updateBrandingUI();
+      closeModal();
+      renderActivePage();
+      showToast('Jadwal liturgi berhasil disimpan.', 'success');
+    }
+
+    function deleteSchedule(no) {
+      state.calendar = state.calendar.filter(c => Number(c.no) !== Number(no));
+      saveStateToStorage();
+      renderActivePage();
+      showToast('Jadwal berhasil dihapus.', 'info');
+    }
+
+    function renderAdminWartaTab() {
+      return `
+        <div class="bg-white rounded-3xl border border-charcoal/10 p-5 shadow-card space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="font-sacred font-bold text-base text-burgundy">Kelola Warta Paroki (${state.announcements.length})</h3>
+            <button onclick="openAnnouncementModal(null)" class="px-4 py-2 rounded-xl bg-burgundy text-parchment text-xs font-bold">+ Tambah Warta</button>
+          </div>
+          <div class="space-y-2.5">
+            ${state.announcements.map(a => `
+              <div class="p-3.5 rounded-2xl bg-parchment border border-charcoal/10 flex items-start justify-between gap-3">
+                <div>
+                  <div class="text-[11px] font-bold text-burgundy">${escapeHtml(a.kategori)} • ${escapeHtml(formatFullIndonesianDate(a.tanggal))}</div>
+                  <div class="font-bold text-sm text-charcoal">${escapeHtml(a.judul)}</div>
+                  <p class="text-xs text-charcoal/75 mt-1">${escapeHtml(a.isi)}</p>
+                </div>
+                <div class="flex gap-1.5 shrink-0">
+                  <button onclick="openAnnouncementModal('${escapeHtml(a.id)}')" class="px-3 py-1.5 rounded-lg bg-burgundy text-parchment text-xs font-bold">Edit</button>
+                  <button onclick="state.announcements=state.announcements.filter(x=>x.id!=='${escapeHtml(a.id)}'); saveStateToStorage(); renderActivePage()" class="px-2.5 py-1.5 rounded-lg bg-red-50 text-red-700 text-xs font-bold">Hapus</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function openAnnouncementModal(id) {
+      const existing = id ? state.announcements.find(a => a.id === id) : null;
+      const item = existing || { id: 'ann_' + Date.now(), judul: '', kategori: 'Liturgi', tanggal: formatFullIndonesianDate(new Date()), pinned: true, isi: '' };
+      openModal(
+        existing ? 'Edit Warta Paroki' : 'Tambah Warta Paroki',
+        'Pengumuman akan tampil di Beranda dan Menu Warta Paroki',
+        `
+          <form id="annForm" class="space-y-3 text-xs">
+            <div>
+              <label class="font-bold block mb-1">Judul Warta</label>
+              <input name="judul" value="${escapeHtml(item.judul)}" required class="w-full px-3 py-2 rounded-xl border border-charcoal/20" />
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="font-bold block mb-1">Kategori</label>
+                <select name="kategori" class="w-full px-3 py-2 rounded-xl border border-charcoal/20 bg-white">
+                  ${['Liturgi', 'Sakramen', 'Kategorial', 'Sekretariat'].map(k => `<option value="${k}" ${item.kategori === k ? 'selected' : ''}>${k}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="font-bold block mb-1">Tanggal</label>
+                <input name="tanggal" value="${escapeHtml(item.tanggal)}" class="w-full px-3 py-2 rounded-xl border border-charcoal/20" />
+              </div>
+            </div>
+            <div>
+              <label class="font-bold block mb-1">Isi Pengumuman</label>
+              <textarea name="isi" rows="4" required class="w-full px-3 py-2 rounded-xl border border-charcoal/20">${escapeHtml(item.isi)}</textarea>
+            </div>
+          </form>
+        `,
+        `
+          <button onclick="saveAnnForm('${escapeHtml(item.id)}', ${Boolean(existing)})" class="px-4 py-2 rounded-xl bg-burgundy text-parchment text-xs font-bold">Simpan Warta</button>
+          <button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-charcoal/15 text-charcoal text-xs font-bold">Batal</button>
+        `
+      );
+    }
+
+    function saveAnnForm(id, isEdit) {
+      const fd = new FormData(document.getElementById('annForm'));
+      const data = {
+        id,
+        judul: fd.get('judul') || '',
+        kategori: fd.get('kategori') || 'Liturgi',
+        tanggal: fd.get('tanggal') || formatFullIndonesianDate(new Date()),
+        pinned: true,
+        isi: fd.get('isi') || ''
+      };
+      if (isEdit) {
+        const idx = state.announcements.findIndex(a => a.id === id);
+        if (idx >= 0) state.announcements[idx] = data;
+      } else {
+        state.announcements.unshift(data);
+      }
+      saveStateToStorage();
+      closeModal();
+      renderActivePage();
+      showToast('Warta paroki berhasil disimpan.', 'success');
+    }
+
+    function renderAdminMisaTab() {
+      const masses = state.config.routineMasses || [];
+      return `
+        <div class="bg-white rounded-3xl border border-charcoal/10 p-5 shadow-card space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="font-sacred font-bold text-base text-burgundy">Kelola Jadwal Misa Rutin (${masses.length})</h3>
+              <p class="text-xs text-charcoal/70">Semua perubahan jadwal misa rutin akan ikut tertanam saat publikasi permanen.</p>
+            </div>
+            <button onclick="openMassModal(null)" class="px-4 py-2 rounded-xl bg-burgundy text-parchment text-xs font-bold">+ Tambah Jadwal Misa</button>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            ${masses.map(m => `
+              <div class="p-4 rounded-2xl bg-parchment border border-charcoal/10 flex items-start justify-between gap-3">
+                <div>
+                  <span class="px-2.5 py-0.5 rounded-full bg-burgundy text-liturgyGold-light text-[11px] font-bold">${escapeHtml(m.waktu)}</span>
+                  <div class="font-bold text-sm text-charcoal mt-1">${escapeHtml(m.hari)} — ${escapeHtml(m.jenis)}</div>
+                  <div class="text-xs text-charcoal/70">${escapeHtml(m.catatan)}</div>
+                </div>
+                <div class="flex gap-1 shrink-0">
+                  <button onclick="openMassModal('${escapeHtml(m.id)}')" class="px-2.5 py-1 rounded-lg bg-burgundy text-parchment text-xs font-bold">Edit</button>
+                  <button onclick="state.config.routineMasses=state.config.routineMasses.filter(x=>x.id!=='${escapeHtml(m.id)}'); saveStateToStorage(); renderActivePage()" class="px-2 py-1 rounded-lg bg-red-50 text-red-700 text-xs font-bold">Hapus</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function openMassModal(id) {
+      const existing = id ? (state.config.routineMasses || []).find(m => m.id === id) : null;
+      const item = existing || { id: 'm_' + Date.now(), hari: '', waktu: '', jenis: '', catatan: '' };
+      openModal(
+        existing ? 'Edit Jadwal Misa Rutin' : 'Tambah Jadwal Misa Rutin',
+        'Jadwal ini ditampilkan di menu Jadwal Misa & Doa',
+        `
+          <form id="massForm" class="space-y-3 text-xs">
+            <div class="grid grid-cols-2 gap-3">
+              <div><label class="font-bold block mb-1">Hari / Sesi</label><input name="hari" value="${escapeHtml(item.hari)}" required class="w-full px-3 py-2 rounded-xl border border-charcoal/20" /></div>
+              <div><label class="font-bold block mb-1">Pukul / Waktu</label><input name="waktu" value="${escapeHtml(item.waktu)}" required class="w-full px-3 py-2 rounded-xl border border-charcoal/20" /></div>
+            </div>
+            <div><label class="font-bold block mb-1">Jenis Perayaan</label><input name="jenis" value="${escapeHtml(item.jenis)}" required class="w-full px-3 py-2 rounded-xl border border-charcoal/20" /></div>
+            <div><label class="font-bold block mb-1">Lokasi / Catatan</label><input name="catatan" value="${escapeHtml(item.catatan)}" class="w-full px-3 py-2 rounded-xl border border-charcoal/20" /></div>
+          </form>
+        `,
+        `
+          <button onclick="saveMassForm('${escapeHtml(item.id)}', ${Boolean(existing)})" class="px-4 py-2 rounded-xl bg-burgundy text-parchment text-xs font-bold">Simpan</button>
+          <button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-charcoal/15 text-charcoal text-xs font-bold">Batal</button>
+        `
+      );
+    }
+
+    function saveMassForm(id, isEdit) {
+      const fd = new FormData(document.getElementById('massForm'));
+      const data = { id, hari: fd.get('hari') || '', waktu: fd.get('waktu') || '', jenis: fd.get('jenis') || '', catatan: fd.get('catatan') || '' };
+      if (!Array.isArray(state.config.routineMasses)) state.config.routineMasses = [];
+      if (isEdit) {
+        const idx = state.config.routineMasses.findIndex(m => m.id === id);
+        if (idx >= 0) state.config.routineMasses[idx] = data;
+      } else {
+        state.config.routineMasses.push(data);
+      }
+      saveStateToStorage();
+      closeModal();
+      renderActivePage();
+      showToast('Jadwal misa rutin disimpan.', 'success');
+    }
+
+    function renderAdminLaguTab() {
+      return `
+        <div class="bg-white rounded-3xl border border-charcoal/10 p-5 shadow-card space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="font-sacred font-bold text-base text-burgundy">Kelola Katalog Lagu &amp; Tautan Unduh PDF (${state.songs.length})</h3>
+              <p class="text-xs text-charcoal/70">Isi tautan PDF / Google Drive pada lagu agar tombol "Unduh PDF / Partitur" langsung muncul bagi umat.</p>
+            </div>
+            <button onclick="openSongModal(null)" class="px-4 py-2 rounded-xl bg-burgundy text-parchment text-xs font-bold">+ Tambah Lagu</button>
+          </div>
+          <div class="space-y-2.5">
+            ${state.songs.map(s => `
+              <div class="p-3.5 rounded-2xl bg-parchment border border-charcoal/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <div class="text-[11px] font-bold text-burgundy">${escapeHtml(s.nomor)} • ${escapeHtml(s.sumber)} • ${escapeHtml(s.bagian)}</div>
+                  <div class="font-bold text-sm text-charcoal">${escapeHtml(s.judul)}</div>
+                  <div class="text-[11px] text-charcoal/65">${s.tautan ? '✅ Tautan PDF/Partitur terpasang' : 'Belum ada tautan PDF (hanya Unduh Teks .txt)'}</div>
+                </div>
+                <div class="flex gap-1.5 shrink-0">
+                  <button onclick="openSongModal('${escapeHtml(s.id)}')" class="px-3 py-1.5 rounded-lg bg-burgundy text-parchment text-xs font-bold">Edit</button>
+                  <button onclick="state.songs=state.songs.filter(x=>x.id!=='${escapeHtml(s.id)}'); saveStateToStorage(); renderActivePage()" class="px-2.5 py-1.5 rounded-lg bg-red-50 text-red-700 text-xs font-bold">Hapus</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function openSongModal(id) {
+      const existing = id ? state.songs.find(s => s.id === id) : null;
+      const item = existing || { id: 's_' + Date.now(), nomor: '', judul: '', sumber: 'Puji Syukur', bagian: 'Pembukaan', masa: 'Masa Biasa', nada: '', penggunaan: '', lirik: '', tautan: '' };
+      openModal(
+        existing ? 'Edit Lagu & Tautan Unduh Partitur' : 'Tambah Lagu Liturgi Baru',
+        'Tautan PDF atau Google Drive otomatis menampilkan tombol Unduh PDF / Partitur',
+        `
+          <form id="songForm" class="space-y-3 text-xs">
+            <div class="grid grid-cols-2 gap-3">
+              <div><label class="font-bold block mb-1">Nomor Lagu</label><input name="nomor" value="${escapeHtml(item.nomor)}" required class="w-full px-3 py-2 rounded-xl border border-charcoal/20" /></div>
+              <div><label class="font-bold block mb-1">Sumber Buku</label><input name="sumber" value="${escapeHtml(item.sumber)}" required class="w-full px-3 py-2 rounded-xl border border-charcoal/20" /></div>
+            </div>
+            <div><label class="font-bold block mb-1">Judul Lagu</label><input name="judul" value="${escapeHtml(item.judul)}" required class="w-full px-3 py-2 rounded-xl border border-charcoal/20" /></div>
+            <div class="grid grid-cols-3 gap-2">
+              <div><label class="font-bold block mb-1">Bagian Misa</label><input name="bagian" value="${escapeHtml(item.bagian)}" class="w-full px-3 py-2 rounded-xl border border-charcoal/20" /></div>
+              <div><label class="font-bold block mb-1">Masa Liturgi</label><input name="masa" value="${escapeHtml(item.masa)}" class="w-full px-3 py-2 rounded-xl border border-charcoal/20" /></div>
+              <div><label class="font-bold block mb-1">Nada Dasar</label><input name="nada" value="${escapeHtml(item.nada)}" class="w-full px-3 py-2 rounded-xl border border-charcoal/20" /></div>
+            </div>
+            <div><label class="font-bold block mb-1">Keterangan Penggunaan</label><input name="penggunaan" value="${escapeHtml(item.penggunaan)}" class="w-full px-3 py-2 rounded-xl border border-charcoal/20" /></div>
+            <div>
+              <label class="font-bold block mb-1 text-burgundy">Tautan Unduh Partitur PDF / Audio / Google Drive (opsional)</label>
+              <input name="tautan" value="${escapeHtml(item.tautan || '')}" placeholder="https://drive.google.com/file/d/... atau tautan PDF/MP3" class="w-full px-3 py-2 rounded-xl border-2 border-burgundy/40" />
+            </div>
+            <div><label class="font-bold block mb-1">Penggalan Syair / Lirik Lagu</label><textarea name="lirik" rows="4" class="w-full px-3 py-2 rounded-xl border border-charcoal/20">${escapeHtml(item.lirik)}</textarea></div>
+          </form>
+        `,
+        `
+          <button onclick="saveSongForm('${escapeHtml(item.id)}', ${Boolean(existing)})" class="px-4 py-2 rounded-xl bg-burgundy text-parchment text-xs font-bold">Simpan Lagu</button>
+          <button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-charcoal/15 text-charcoal text-xs font-bold">Batal</button>
+        `
+      );
+    }
+
+    function saveSongForm(id, isEdit) {
+      const fd = new FormData(document.getElementById('songForm'));
+      const data = {
+        id,
+        nomor: fd.get('nomor') || '',
+        sumber: fd.get('sumber') || 'Puji Syukur',
+        judul: fd.get('judul') || '',
+        bagian: fd.get('bagian') || 'Pembukaan',
+        masa: fd.get('masa') || 'Masa Biasa',
+        nada: fd.get('nada') || '',
+        penggunaan: fd.get('penggunaan') || '',
+        tautan: (fd.get('tautan') || '').trim(),
+        lirik: fd.get('lirik') || ''
+      };
+      if (isEdit) {
+        const idx = state.songs.findIndex(s => s.id === id);
+        if (idx >= 0) state.songs[idx] = data;
+      } else {
+        state.songs.unshift(data);
+      }
+      saveStateToStorage();
+      closeModal();
+      renderActivePage();
+      showToast('Lagu & tautan unduh berhasil disimpan.', 'success');
+    }
+
+    /* ==========================================================================
+     * 11. TAB 5 ADMIN: MENU, LOGO, DB & UPLOAD PUBLIKASI PERMANEN
+     * ========================================================================== */
+    function loadGhPublishConfig() {
+      try {
+        const raw = localStorage.getItem(GH_PUBLISH_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return {
+        owner: 'LiturgiaStAndreasRasul-esa',
+        repo: 'portal-liturgi-st-andreas',
+        branch: 'main',
+        path: 'index.html',
+        token: ''
+      };
+    }
+
+    function saveGhPublishConfig(cfg) {
+      try {
+        localStorage.setItem(GH_PUBLISH_KEY, JSON.stringify(cfg));
+      } catch (e) {}
+    }
+
+    function renderAdminPengaturanTab() {
+      const gh = loadGhPublishConfig();
+      const activeMenusCount = getEnabledMenus().length;
+      const hasCustomLogo = Boolean(state.config.logoUrl);
+
+      return `
+        <div class="space-y-6">
+          <!-- BAGIAN A: PUBLIKASI PERMANEN KE SEMUA BROWSER & HP -->
+          <section class="bg-gradient-to-br from-burgundy-soft via-white to-liturgyGold-soft/50 rounded-3xl border-2 border-burgundy p-5 sm:p-6 shadow-card space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-burgundy/15 pb-4">
+              <div>
+                <span class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-burgundy text-liturgyGold-light text-[11px] font-bold mb-1">
+                  <i data-lucide="globe" class="w-3.5 h-3.5"></i> Sinkronisasi Lintas Browser &amp; Semua Perangkat HP
+                </span>
+                <h3 class="font-sacred font-bold text-lg sm:text-xl text-burgundy">Upload &amp; Publikasi Permanen (Logo, Menu &amp; Seluruh Data Tertanam)</h3>
+                <p class="text-xs text-charcoal/80 mt-0.5">
+                  Agar logo baru, susunan menu, jadwal petugas, lagu, warta, dan jadwal misa tampil seragam di <strong>semua browser dan semua HP umat</strong>, publikasikan perubahan ke berkas <code>index.html</code> menggunakan salah satu cara di bawah ini:
+                </p>
+              </div>
+            </div>
+
+            <!-- Ringkasan Status Inputan yang Siap Ditanamkan -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
+              <div class="p-3 rounded-2xl bg-white border border-charcoal/10">
+                <div class="text-[11px] text-charcoal/60">Status Logo Paroki</div>
+                <div class="font-bold text-burgundy mt-0.5">${hasCustomLogo ? '✅ Logo Kustom Terpasang' : '🛡️ Emblem Bawaan'}</div>
+              </div>
+              <div class="p-3 rounded-2xl bg-white border border-charcoal/10">
+                <div class="text-[11px] text-charcoal/60">Susunan Menu Aktif</div>
+                <div class="font-bold text-burgundy mt-0.5">${activeMenusCount} dari ${MENU_DEFINITIONS.length} Menu</div>
+              </div>
+              <div class="p-3 rounded-2xl bg-white border border-charcoal/10">
+                <div class="text-[11px] text-charcoal/60">Jadwal &amp; Petugas</div>
+                <div class="font-bold text-burgundy mt-0.5">${state.calendar.length} Perayaan</div>
+              </div>
+              <div class="p-3 rounded-2xl bg-white border border-charcoal/10">
+                <div class="text-[11px] text-charcoal/60">Lagu, Warta &amp; Misa</div>
+                <div class="font-bold text-burgundy mt-0.5">${state.songs.length} Lagu • ${state.announcements.length} Warta</div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              <!-- CARA 1: PUBLIKASI LANGSUNG 1-KLIK KE GITHUB -->
+              <div class="bg-white rounded-2xl border border-burgundy/25 p-4 space-y-3">
+                <div class="flex items-center gap-2">
+                  <span class="w-6 h-6 rounded-full bg-burgundy text-parchment text-xs font-bold flex items-center justify-center">1</span>
+                  <h4 class="font-bold text-sm text-burgundy">Publikasi Langsung 1-Klik ke GitHub (Otomatis)</h4>
+                </div>
+                <p class="text-[11px] text-charcoal/75 leading-relaxed">
+                  Masukkan detail repository GitHub &amp; Personal Access Token (tersimpan aman hanya di browser Anda, tidak pernah ikut tertanam ke web publik).
+                </p>
+                <div class="grid grid-cols-2 gap-2 text-xs">
+                  <div>
+                    <label class="font-bold block mb-1">Username / Owner</label>
+                    <input id="ghOwner" value="${escapeHtml(gh.owner)}" class="w-full px-3 py-2 rounded-xl border border-charcoal/20" />
+                  </div>
+                  <div>
+                    <label class="font-bold block mb-1">Nama Repository</label>
+                    <input id="ghRepo" value="${escapeHtml(gh.repo)}" class="w-full px-3 py-2 rounded-xl border border-charcoal/20" />
+                  </div>
+                  <div>
+                    <label class="font-bold block mb-1">Branch</label>
+                    <input id="ghBranch" value="${escapeHtml(gh.branch)}" class="w-full px-3 py-2 rounded-xl border border-charcoal/20" />
+                  </div>
+                  <div>
+                    <label class="font-bold block mb-1">Nama File Target</label>
+                    <input id="ghPath" value="${escapeHtml(gh.path)}" class="w-full px-3 py-2 rounded-xl border border-charcoal/20" />
+                  </div>
+                </div>
+                <div class="text-xs">
+                  <label class="font-bold block mb-1">GitHub Personal Access Token (repo / contents:write)</label>
+                  <input id="ghToken" type="password" value="${escapeHtml(gh.token)}" placeholder="ghp_xxxxxxxxxxxx atau github_pat_xxxx"
+                    class="w-full px-3 py-2 rounded-xl border border-charcoal/20" />
+                </div>
+                <button id="btnPublishGithub" onclick="publishPermanentToGithub()"
+                  class="w-full py-2.5 rounded-xl bg-burgundy hover:bg-burgundy-dark text-parchment font-bold text-xs flex items-center justify-center gap-2 shadow-sm transition-all">
+                  <i data-lucide="upload-cloud" class="w-4 h-4 text-liturgyGold-light"></i>
+                  <span>Publikasikan Permanen ke GitHub Sekarang</span>
+                </button>
+              </div>
+
+              <!-- CARA 2: UNDUH INDEX.HTML TERTANAM (TANPA TOKEN) -->
+              <div class="bg-white rounded-2xl border border-liturgyGold/60 p-4 flex flex-col justify-between space-y-3">
+                <div class="space-y-2.5">
+                  <div class="flex items-center gap-2">
+                    <span class="w-6 h-6 rounded-full bg-liturgyGold text-burgundy-dark text-xs font-bold flex items-center justify-center">2</span>
+                    <h4 class="font-bold text-sm text-burgundy">Unduh Berkas <code>index.html</code> Permanen (Tanpa Token)</h4>
+                  </div>
+                  <p class="text-[11px] text-charcoal/75 leading-relaxed">
+                    Mengemas <strong>seluruh perubahan terbaru</strong> (logo unggahan, susunan menu, jadwal petugas, lagu, warta, dan jadwal misa) langsung ke dalam satu file <code>index.html</code> siap unggah ke GitHub Pages.
+                  </p>
+                  <div class="p-3 rounded-xl bg-parchment border border-charcoal/10 text-[11px] text-charcoal/80 space-y-1">
+                    <div><strong>Langkah setelah klik Unduh:</strong></div>
+                    <div>1. Buka repository GitHub Anda → klik file <code>index.html</code> lama → hapus atau klik ikon pensil (Edit).</div>
+                    <div>2. Unggah file <code>index.html</code> yang baru diunduh ini → klik <strong>Commit changes</strong>.</div>
+                    <div>3. Dalam ±1 menit semua browser &amp; HP otomatis menampilkan logo dan menu terbaru!</div>
+                  </div>
+                </div>
+                <div class="space-y-2">
+                  <button onclick="downloadPermanentEmbeddedHTML()"
+                    class="w-full py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-sm transition-all">
+                    <i data-lucide="download" class="w-4 h-4"></i>
+                    <span>Unduh index.html Permanen (Logo &amp; Menu Tertanam)</span>
+                  </button>
+                  <div class="flex gap-2">
+                    <button onclick="exportBackupJSON()" class="flex-1 py-2 rounded-xl bg-parchment hover:bg-parchmentDark border border-charcoal/15 text-xs font-bold text-charcoal">
+                      Ekspor Cadangan (.json)
+                    </button>
+                    <label class="flex-1 py-2 rounded-xl bg-parchment hover:bg-parchmentDark border border-charcoal/15 text-xs font-bold text-charcoal text-center cursor-pointer">
+                      Impor Cadangan (.json)
+                      <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden" />
+                    </label>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- BAGIAN B: IDENTITAS PAROKI & GANTI LOGO -->
+          <section class="bg-white rounded-3xl border border-charcoal/10 p-5 sm:p-6 shadow-card space-y-4">
+            <h3 class="font-sacred font-bold text-base sm:text-lg text-burgundy">Identitas &amp; Pengaturan Logo Paroki</h3>
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 items-start">
+              <!-- Pratinjau Logo Live -->
+              <div class="p-4 rounded-2xl bg-parchment border border-liturgyGold/50 flex flex-col items-center text-center space-y-2.5">
+                <div id="adminLogoPreviewBox" class="w-24 h-24 rounded-full bg-white border-2 border-liturgyGold shadow-md overflow-hidden flex items-center justify-center">
+                  ${renderLogoHTML('w-full h-full')}
+                </div>
+                <div class="text-xs font-bold text-burgundy">${hasCustomLogo ? 'Logo Kustom Aktif' : 'Emblem St. Andreas Rasul (Bawaan)'}</div>
+                <button type="button" onclick="resetParokiLogo()" class="px-3 py-1.5 rounded-xl bg-white border border-charcoal/20 text-[11px] font-bold text-charcoal hover:bg-red-50 hover:text-red-700">
+                  Gunakan Emblem Bawaan
+                </button>
+              </div>
+
+              <!-- Form Unggah & URL Logo -->
+              <div class="lg:col-span-2 space-y-3 text-xs">
+                <div>
+                  <label class="font-bold block mb-1">Unggah Gambar Logo dari HP / Komputer (Otomatis Dikompresi &amp; Tertanam)</label>
+                  <label class="flex items-center justify-center gap-2 w-full p-3 rounded-2xl border-2 border-dashed border-burgundy/40 bg-burgundy-soft/40 hover:bg-burgundy-soft cursor-pointer font-bold text-burgundy transition-colors">
+                    <i data-lucide="image-plus" class="w-4 h-4"></i>
+                    <span>Pilih File Gambar Logo (JPG / PNG / WebP / SVG)</span>
+                    <input type="file" accept="image/*" onchange="handleLogoFileUpload(event)" class="hidden" />
+                  </label>
+                </div>
+
+                <div>
+                  <label class="font-bold block mb-1">Atau Tempel Tautan URL Logo / Google Drive</label>
+                  <div class="flex gap-2">
+                    <input id="cfgLogoUrl" value="${escapeHtml(state.config.logoUrl || '')}" placeholder="https://... atau link berbagi Google Drive"
+                      class="flex-1 px-3 py-2 rounded-xl border border-charcoal/20" />
+                    <button type="button" onclick="applyLogoUrlFromInput()" class="px-4 py-2 rounded-xl bg-burgundy text-parchment font-bold">Terapkan</button>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                  <div>
+                    <label class="font-bold block mb-1">Nama Portal / Paroki</label>
+                    <input id="cfgParishName" value="${escapeHtml(state.config.parishName)}" class="w-full px-3 py-2 rounded-xl border border-charcoal/20" />
+                  </div>
+                  <div>
+                    <label class="font-bold block mb-1">Motto Paroki</label>
+                    <input id="cfgParishMotto" value="${escapeHtml(state.config.parishMotto)}" class="w-full px-3 py-2 rounded-xl border border-charcoal/20" />
+                  </div>
+                  <div class="sm:col-span-2">
+                    <label class="font-bold block mb-1">Alamat / Keterangan Footer</label>
+                    <input id="cfgParishAddress" value="${escapeHtml(state.config.parishAddress)}" class="w-full px-3 py-2 rounded-xl border border-charcoal/20" />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- BAGIAN C: PENGATURAN SUSUNAN & VISIBILITAS MENU UMAT -->
+          <section class="bg-white rounded-3xl border border-charcoal/10 p-5 sm:p-6 shadow-card space-y-4">
+            <div>
+              <h3 class="font-sacred font-bold text-base sm:text-lg text-burgundy">Pengaturan Visibilitas Menu Umat</h3>
+              <p class="text-xs text-charcoal/70">Centang menu yang ingin ditampilkan kepada umat. Pengaturan ini ikut tertanam permanen saat dipublikasikan.</p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 text-xs">
+              ${MENU_DEFINITIONS.map(m => `
+                <label class="flex items-center justify-between p-3.5 rounded-2xl border ${state.config.menus[m.id] !== false ? 'bg-burgundy-soft/50 border-burgundy/30' : 'bg-parchment border-charcoal/10'} cursor-pointer">
+                  <div class="flex items-center gap-2.5 font-bold text-charcoal">
+                    <i data-lucide="${m.icon}" class="w-4 h-4 text-burgundy"></i>
+                    <span>${escapeHtml(m.label)}</span>
+                  </div>
+                  <input type="checkbox" data-menu-toggle="${m.id}" ${state.config.menus[m.id] !== false ? 'checked' : ''}
+                    class="w-4 h-4 accent-burgundy rounded" />
+                </label>
+              `).join('')}
+            </div>
+
+            <!-- Kredensial Admin & Koneksi Sheet Opsional -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-3 border-t border-charcoal/10 text-xs">
+              <div>
+                <label class="font-bold block mb-1">Username Admin</label>
+                <input id="cfgAdminUser" value="${escapeHtml(state.config.adminUser)}" class="w-full px-3 py-2 rounded-xl border border-charcoal/20" />
+              </div>
+              <div>
+                <label class="font-bold block mb-1">Kata Sandi Admin</label>
+                <input id="cfgAdminPass" type="password" value="${escapeHtml(state.config.adminPass)}" class="w-full px-3 py-2 rounded-xl border border-charcoal/20" />
+              </div>
+              <div>
+                <label class="font-bold block mb-1">ID Google Sheet (Opsional)</label>
+                <input id="cfgSheetId" value="${escapeHtml(state.config.sheetId || '')}" class="w-full px-3 py-2 rounded-xl border border-charcoal/20" />
+              </div>
+              <div>
+                <label class="font-bold block mb-1">GID Tab Sheet</label>
+                <input id="cfgGid" value="${escapeHtml(state.config.gid || '0')}" class="w-full px-3 py-2 rounded-xl border border-charcoal/20" />
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-end gap-2 pt-2">
+              <button type="button" onclick="saveGeneralSettings(false)" class="px-4 py-2.5 rounded-xl bg-burgundy hover:bg-burgundy-dark text-parchment text-xs font-bold">
+                Simpan Pengaturan ke Browser
+              </button>
+              <button type="button" onclick="saveGeneralSettings(true)" class="px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold">
+                Simpan &amp; Unduh index.html Permanen
+              </button>
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    function handleLogoFileUpload(event) {
+      const file = event.target?.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const img = new Image();
+        img.onload = function () {
+          const canvas = document.createElement('canvas');
+          const size = 256;
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext('2d');
+          ctx.clearRect(0, 0, size, size);
+          const scale = Math.min(size / img.width, size / img.height);
+          const w = img.width * scale;
+          const h = img.height * scale;
+          ctx.drawImage(img, (size - w) / 2, (size - h) / 2, w, h);
+          const dataUrl = canvas.toDataURL('image/png', 0.9);
+          state.config.logoUrl = dataUrl;
+          state.lastUpdateDate = formatFullIndonesianDate(new Date());
+          saveStateToStorage();
+          updateBrandingUI();
+          renderActivePage();
+          showToast('Logo berhasil diunggah & dikompresi! Klik "Publikasikan Permanen" agar tampil di semua browser & HP.', 'success');
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function applyLogoUrlFromInput() {
+      const val = (document.getElementById('cfgLogoUrl')?.value || '').trim();
+      state.config.logoUrl = normalizeLogoUrl(val);
+      state.lastUpdateDate = formatFullIndonesianDate(new Date());
+      saveStateToStorage();
+      updateBrandingUI();
+      renderActivePage();
+      showToast('URL logo diterapkan. Jangan lupa publikasikan permanen agar seragam di semua perangkat.', 'success');
+    }
+
+    function resetParokiLogo() {
+      state.config.logoUrl = '';
+      saveStateToStorage();
+      updateBrandingUI();
+      renderActivePage();
+      showToast('Logo dikembalikan ke Emblem Bawaan St. Andreas Rasul.', 'info');
+    }
+
+    function saveGeneralSettings(andDownloadPermanent = false) {
+      const pName = document.getElementById('cfgParishName')?.value.trim();
+      const pMotto = document.getElementById('cfgParishMotto')?.value.trim();
+      const pAddr = document.getElementById('cfgParishAddress')?.value.trim();
+      const aUser = document.getElementById('cfgAdminUser')?.value.trim();
+      const aPass = document.getElementById('cfgAdminPass')?.value.trim();
+      const sId = document.getElementById('cfgSheetId')?.value.trim();
+      const gid = document.getElementById('cfgGid')?.value.trim();
+      const logoInput = document.getElementById('cfgLogoUrl')?.value.trim();
+
+      if (pName) state.config.parishName = pName;
+      if (pMotto) state.config.parishMotto = pMotto;
+      if (pAddr) state.config.parishAddress = pAddr;
+      if (aUser) state.config.adminUser = aUser;
+      if (aPass) state.config.adminPass = aPass;
+      if (sId !== undefined) state.config.sheetId = sId;
+      if (gid !== undefined) state.config.gid = gid;
+      if (logoInput !== undefined) state.config.logoUrl = normalizeLogoUrl(logoInput);
+
+      document.querySelectorAll('[data-menu-toggle]').forEach(cb => {
+        const key = cb.getAttribute('data-menu-toggle');
+        state.config.menus[key] = cb.checked;
+      });
+      if (getEnabledMenus().length === 0) {
+        state.config.menus.beranda = true;
+      }
+
+      state.lastUpdateDate = formatFullIndonesianDate(new Date());
+      saveStateToStorage();
+      updateBrandingUI();
+      renderNavigation();
+      renderActivePage();
+      showToast('Seluruh pengaturan menu, logo & identitas berhasil disimpan.', 'success');
+
+      if (andDownloadPermanent) {
+        downloadPermanentEmbeddedHTML();
+      }
+    }
+
+    /* ==========================================================================
+     * 12. GENERATOR HTML TERTANAM & PUBLIKASI LANGSUNG KE GITHUB API
+     * ========================================================================== */
+    function buildPermanentHTMLString() {
+      if (state.isAdminLoggedIn && state.adminTab === 'pengaturan' && document.getElementById('cfgParishName')) {
+        saveGeneralSettings(false);
+      }
+      const snapshot = getPublishableSnapshot();
+      const serialized = JSON.stringify(snapshot).replace(/<\/script>/gi, '<\\/script>');
+      const rawDoc = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+
+      const cleanDoc = rawDoc
+        .replace(/<main id="appMain"[\s\S]*?<\/main>/, '<main id="appMain" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 pt-4 sm:pt-6 pb-24 md:pb-12"></main>')
+        .replace(/<div id="toastContainer"[\s\S]*?<\/div>/, '<div id="toastContainer" class="fixed top-20 right-3 sm:right-6 z-50 flex flex-col gap-2 pointer-events-none max-w-sm w-[calc(100%-1.5rem)]"></div>');
+
+      const markerRegex = /\/\* __EMBEDDED_STATE_START__ \*\/[\s\S]*?\/\* __EMBEDDED_STATE_END__ \*\//;
+      const replacement = `/* __EMBEDDED_STATE_START__ */\n    const EMBEDDED_STATE = ${serialized};\n    /* __EMBEDDED_STATE_END__ */`;
+
+      if (!markerRegex.test(cleanDoc)) {
+        throw new Error('Penanda EMBEDDED_STATE tidak ditemukan.');
+      }
+      return cleanDoc.replace(markerRegex, replacement);
+    }
+
+    function downloadPermanentEmbeddedHTML() {
+      try {
+        const htmlContent = buildPermanentHTMLString();
+        const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+        triggerBlobDownload(blob, 'index.html');
+        showToast('Berkas index.html permanen (berisi logo, menu & seluruh data terbaru) berhasil diunduh!', 'success');
+      } catch (err) {
+        showToast('Gagal merakit index.html: ' + err.message, 'warning');
+      }
+    }
+
+    async function publishPermanentToGithub() {
+      const owner = (document.getElementById('ghOwner')?.value || '').trim();
+      const repo = (document.getElementById('ghRepo')?.value || '').trim();
+      const branch = (document.getElementById('ghBranch')?.value || 'main').trim();
+      const path = (document.getElementById('ghPath')?.value || 'index.html').trim();
+      const token = (document.getElementById('ghToken')?.value || '').trim();
+
+      saveGhPublishConfig({ owner, repo, branch, path, token });
+
+      if (!owner || !repo || !token) {
+        showToast('Lengkapi Username GitHub, Nama Repository, dan Personal Access Token terlebih dahulu.', 'warning');
+        return;
+      }
+
+      const btn = document.getElementById('btnPublishGithub');
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<span>Mengunggah Permanen ke GitHub...</span>';
+      }
+
+      try {
+        const htmlContent = buildPermanentHTMLString();
+        const apiUrl = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${path}`;
+
+        let sha = null;
+        const getRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(branch)}`, {
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Accept': 'application/vnd.github+json'
+          }
+        });
+        if (getRes.ok) {
+          const existingFile = await getRes.json();
+          sha = existingFile.sha;
+        }
+
+        const utf8Bytes = new TextEncoder().encode(htmlContent);
+        let binary = '';
+        for (let i = 0; i < utf8Bytes.length; i++) binary += String.fromCharCode(utf8Bytes[i]);
+        const contentBase64 = btoa(binary);
+
+        const putBody = {
+          message: `Publikasi Permanen Logo, Menu & Data Liturgi (${formatFullIndonesianDate(new Date())})`,
+          content: contentBase64,
+          branch
+        };
+        if (sha) putBody.sha = sha;
+
+        const putRes = await fetch(apiUrl, {
+          method: 'PUT',
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Accept': 'application/vnd.github+json',
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(putBody)
+        });
+
+        if (!putRes.ok) {
+          const errJson = await putRes.json().catch(() => ({}));
+          throw new Error(errJson.message || `HTTP ${putRes.status}`);
+        }
+
+        showToast('SUKSES! Logo, menu, dan seluruh data telah terunggah permanen ke GitHub. Tunggu ±1 menit lalu muat ulang di browser/HP lain.', 'success');
+      } catch (err) {
+        showToast('Gagal publikasi ke GitHub: ' + err.message, 'warning');
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = '<i data-lucide="upload-cloud" class="w-4 h-4 text-liturgyGold-light"></i><span>Publikasikan Permanen ke GitHub Sekarang</span>';
+          lucide.createIcons();
+        }
+      }
+    }
+
+    function exportBackupJSON() {
+      const snap = getPublishableSnapshot();
+      const blob = new Blob([JSON.stringify(snap, null, 2)], { type: 'application/json;charset=utf-8' });
+      triggerBlobDownload(blob, `backup_liturgi_st_andreas_${new Date().toISOString().slice(0, 10)}.json`);
+      showToast('File cadangan JSON berhasil diunduh.', 'success');
+    }
+
+    function importBackupJSON(event) {
+      const file = event.target?.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          applyStateSnapshot(parsed);
+          saveStateToStorage();
+          updateBrandingUI();
+          renderNavigation();
+          renderActivePage();
+          showToast('Data cadangan JSON berhasil dipulihkan!', 'success');
+        } catch (err) {
+          showToast('Format file JSON tidak valid.', 'warning');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    /* ==========================================================================
+     * 13. EKSPOR REKAP PETUGAS & KATALOG LAGU (EXCEL, CSV, CETAK/PDF)
+     * ========================================================================== */
+    function triggerBlobDownload(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+    }
+
+    function openPetugasRecapModal() {
+      openModal(
+        'Pratinjau Rekap Jadwal Petugas Liturgi Lengkap',
+        `${state.config.parishName} • Total ${state.calendar.length} Perayaan`,
+        `
+          <div class="overflow-x-auto max-h-[55vh] rounded-2xl border border-charcoal/15">
+            <table class="w-full text-left border-collapse text-[11px]">
+              <thead class="sticky top-0 bg-burgundy text-parchment">
+                <tr>
+                  <th class="p-2.5">Tanggal</th>
+                  <th class="p-2.5">Perayaan</th>
+                  <th class="p-2.5">Romo</th>
+                  <th class="p-2.5">Prodiakon</th>
+                  <th class="p-2.5">Lektor</th>
+                  <th class="p-2.5">Pemazmur</th>
+                  <th class="p-2.5">Organis</th>
+                  <th class="p-2.5">Koor</th>
+                  <th class="p-2.5">Misdinar</th>
+                  <th class="p-2.5">Kolektan</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-charcoal/10 bg-white">
+                ${state.calendar.map(c => `
+                  <tr>
+                    <td class="p-2.5 font-bold text-burgundy whitespace-nowrap">${escapeHtml(formatFullIndonesianDate(c.tanggal, c.hari))}</td>
+                    <td class="p-2.5 font-semibold">${escapeHtml(c.perayaan)}</td>
+                    <td class="p-2.5">${escapeHtml(c.romo || '-')}</td>
+                    <td class="p-2.5">${escapeHtml(c.prodiakon || '-')}</td>
+                    <td class="p-2.5">${escapeHtml(c.lektor || '-')}</td>
+                    <td class="p-2.5">${escapeHtml(c.pemazmur || '-')}</td>
+                    <td class="p-2.5">${escapeHtml(c.organis || '-')}</td>
+                    <td class="p-2.5">${escapeHtml(c.koor || '-')}</td>
+                    <td class="p-2.5">${escapeHtml(c.misdinar || '-')}</td>
+                    <td class="p-2.5">${escapeHtml(c.kolektan || '-')}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        `,
+        `
+          <button onclick="downloadPetugasExcel()" class="px-3.5 py-2 rounded-xl bg-emerald-700 text-white text-xs font-bold">Unduh Excel (.xls)</button>
+          <button onclick="printPetugasRecapPDF()" class="px-3.5 py-2 rounded-xl bg-burgundy text-parchment text-xs font-bold">Cetak / PDF</button>
+          <button onclick="closeModal()" class="px-3.5 py-2 rounded-xl bg-charcoal/15 text-charcoal text-xs font-bold">Tutup</button>
+        `
+      );
+    }
+
+    function downloadPetugasExcel() {
+      const rowsHtml = state.calendar.map((c, i) => `
+        <tr>
+          <td>${i + 1}</td>
+          <td>${escapeHtml(formatFullIndonesianDate(c.tanggal, c.hari))}</td>
+          <td>${escapeHtml(c.perayaan)}</td>
+          <td>${escapeHtml(c.masa)}</td>
+          <td>${escapeHtml(c.warna)}</td>
+          <td>${escapeHtml(c.bacaan1)}</td>
+          <td>${escapeHtml(c.mazmurBaru || c.mazmurLama)}</td>
+          <td>${escapeHtml(c.injil)}</td>
+          <td>${escapeHtml(c.romo || '-')}</td>
+          <td>${escapeHtml(c.prodiakon || '-')}</td>
+          <td>${escapeHtml(c.lektor || '-')}</td>
+          <td>${escapeHtml(c.pemazmur || '-')}</td>
+          <td>${escapeHtml(c.organis || '-')}</td>
+          <td>${escapeHtml(c.koor || '-')}</td>
+          <td>${escapeHtml(c.misdinar || '-')}</td>
+          <td>${escapeHtml(c.kolektan || '-')}</td>
+          <td>${escapeHtml(c.parkir || '-')}</td>
+          <td>${escapeHtml(c.keterangan || '-')}</td>
+        </tr>
+      `).join('');
+
+      const html = `
+        <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel">
+        <head><meta charset="UTF-8"></head>
+        <body>
+          <h3>REKAP JADWAL PETUGAS LITURGI — ${escapeHtml(state.config.parishName.toUpperCase())}</h3>
+          <p>Dicetak pada: ${escapeHtml(formatFullIndonesianDate(new Date()))}</p>
+          <table border="1" cellpadding="5" cellspacing="0">
+            <thead>
+              <tr style="background:#7A1C24;color:#FFFFFF;font-weight:bold;">
+                <th>No</th><th>Hari, Tanggal</th><th>Perayaan</th><th>Masa</th><th>Warna</th>
+                <th>Bacaan I</th><th>Mazmur</th><th>Injil</th>
+                <th>Romo</th><th>Prodiakon</th><th>Lektor</th><th>Pemazmur</th>
+                <th>Organis</th><th>Koor</th><th>Misdinar</th><th>Kolektan</th><th>Keamanan/Parkir</th><th>Keterangan</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        </body></html>`;
+
+      const blob = new Blob([html], { type: 'application/vnd.ms-excel;charset=utf-8' });
+      triggerBlobDownload(blob, `Rekap_Petugas_Liturgi_${new Date().toISOString().slice(0, 10)}.xls`);
+      showToast('Rekap Excel jadwal petugas berhasil diunduh.', 'success');
+    }
+
+    function downloadPetugasCSV() {
+      const headers = ['No', 'Hari_Tanggal', 'Perayaan', 'Masa', 'Warna', 'Bacaan_1', 'Mazmur', 'Bacaan_2', 'Injil', 'Romo', 'Prodiakon', 'Lektor', 'Pemazmur', 'Organis', 'Koor', 'Misdinar', 'Kolektan', 'Parkir', 'Keterangan'];
+      const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const lines = [headers.join(',')];
+      state.calendar.forEach((c, i) => {
+        lines.push([
+          i + 1, formatFullIndonesianDate(c.tanggal, c.hari), c.perayaan, c.masa, c.warna,
+          c.bacaan1, c.mazmurBaru || c.mazmurLama, c.bacaan2, c.injil,
+          c.romo, c.prodiakon, c.lektor, c.pemazmur, c.organis, c.koor, c.misdinar, c.kolektan, c.parkir, c.keterangan
+        ].map(esc).join(','));
+      });
+      const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8' });
+      triggerBlobDownload(blob, `Rekap_Petugas_Liturgi_${new Date().toISOString().slice(0, 10)}.csv`);
+      showToast('File CSV rekap petugas berhasil diunduh.', 'success');
+    }
+
+    function printPetugasRecapPDF() {
+      const win = window.open('', '_blank');
+      if (!win) {
+        showToast('Izinkan jendela pop-up pada browser untuk mencetak PDF.', 'warning');
+        return;
+      }
+      const rows = state.calendar.map((c, i) => `
+        <tr>
+          <td>${i + 1}</td>
+          <td><strong>${escapeHtml(formatFullIndonesianDate(c.tanggal, c.hari))}</strong><br/>${escapeHtml(c.perayaan)}</td>
+          <td>${escapeHtml(c.romo || '-')}</td>
+          <td>${escapeHtml(c.prodiakon || '-')}</td>
+          <td>${escapeHtml(c.lektor || '-')}</td>
+          <td>${escapeHtml(c.pemazmur || '-')}</td>
+          <td>${escapeHtml(c.koor || '-')} (${escapeHtml(c.organis || '-')})</td>
+          <td>${escapeHtml(c.misdinar || '-')}</td>
+          <td>${escapeHtml(c.kolektan || '-')}</td>
+        </tr>
+      `).join('');
+
+      win.document.write(`
+        <!DOCTYPE html><html><head><title>Rekap Jadwal Petugas Liturgi</title>
+        <style>
+          body{font-family:Arial,sans-serif;font-size:11px;color:#222;padding:18px;}
+          .kop{display:flex;align-items:center;gap:14px;border-bottom:3px solid #7A1C24;padding-bottom:10px;margin-bottom:14px;}
+          .kop-logo{width:56px;height:56px;border-radius:50%;overflow:hidden;}
+          h1{margin:0;font-size:16px;color:#7A1C24;}
+          table{width:100%;border-collapse:collapse;margin-top:10px;}
+          th,td{border:1px solid #bbb;padding:6px;vertical-align:top;text-align:left;}
+          th{background:#7A1C24;color:#fff;}
+        </style></head><body>
+          <div class="kop">
+            <div class="kop-logo">${renderLogoHTML('w-full h-full')}</div>
+            <div>
+              <h1>${escapeHtml(state.config.parishName.toUpperCase())}</h1>
+              <div>REKAP JADWAL PETUGAS LITURGI LENGKAP • Dicetak: ${escapeHtml(formatFullIndonesianDate(new Date()))}</div>
+            </div>
+          </div>
+          <table>
+            <thead><tr><th>No</th><th>Tanggal &amp; Perayaan</th><th>Romo</th><th>Prodiakon</th><th>Lektor</th><th>Pemazmur</th><th>Koor &amp; Organis</th><th>Misdinar</th><th>Kolektan</th></tr></thead>
+            <tbody>${rows}</tbody>
+          </table>
+          <script>window.onload=function(){window.print();};<\/script>
+        </body></html>
+      `);
+      win.document.close();
+    }
+
+    function downloadSongsExcel() {
+      const rows = state.songs.map((s, i) => `
+        <tr>
+          <td>${i + 1}</td><td>${escapeHtml(s.nomor)}</td><td>${escapeHtml(s.sumber)}</td>
+          <td>${escapeHtml(s.judul)}</td><td>${escapeHtml(s.bagian)}</td><td>${escapeHtml(s.masa)}</td>
+          <td>${escapeHtml(s.nada)}</td><td>${escapeHtml(s.lirik)}</td><td>${escapeHtml(s.tautan || '-')}</td>
+        </tr>
+      `).join('');
+      const html = `<html><head><meta charset="UTF-8"></head><body>
+        <h3>KATALOG LAGU LITURGI — ${escapeHtml(state.config.parishName.toUpperCase())}</h3>
+        <table border="1" cellpadding="5"><thead><tr style="background:#7A1C24;color:#fff;">
+          <th>No</th><th>Nomor</th><th>Sumber</th><th>Judul</th><th>Bagian</th><th>Masa</th><th>Nada</th><th>Syair</th><th>Tautan Partitur</th>
+        </tr></thead><tbody>${rows}</tbody></table></body></html>`;
+      triggerBlobDownload(new Blob([html], { type: 'application/vnd.ms-excel;charset=utf-8' }), 'Katalog_Lagu_Liturgi.xls');
+      showToast('Katalog lagu (.xls) berhasil diunduh.', 'success');
+    }
+
+    function printSongsPDF() {
+      const win = window.open('', '_blank');
+      if (!win) return;
+      const items = state.songs.map(s => `
+        <div style="border:1px solid #ccc;border-radius:8px;padding:10px;margin-bottom:10px;">
+          <strong>${escapeHtml(s.nomor)} (${escapeHtml(s.sumber)}) — ${escapeHtml(s.judul)}</strong>
+          <div style="font-size:10px;color:#555;">Bagian: ${escapeHtml(s.bagian)} | Masa: ${escapeHtml(s.masa)} | Nada: ${escapeHtml(s.nada)}</div>
+          <pre style="font-family:inherit;white-space:pre-wrap;margin:6px 0 0;">${escapeHtml(s.lirik)}</pre>
+        </div>
+      `).join('');
+      win.document.write(`<!DOCTYPE html><html><head><title>Katalog Lagu Liturgi</title></head>
+        <body style="font-family:Arial,sans-serif;font-size:12px;padding:18px;">
+          <h2 style="color:#7A1C24;border-bottom:2px solid #7A1C24;padding-bottom:6px;">${escapeHtml(state.config.parishName)} — Katalog Lagu Liturgi</h2>
+          ${items}
+          <script>window.onload=function(){window.print();};<\/script>
+        </body></html>`);
+      win.document.close();
+    }
+
+    /* ==========================================================================
+     * 14. MODAL & TOAST NOTIFICATION
+     * ========================================================================== */
+    function openModal(title, subtitle, bodyHtml, footerHtml = '') {
+      const modal = document.getElementById('globalModal');
+      if (!modal) return;
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalSubtitle').textContent = subtitle || '';
+      document.getElementById('modalBody').innerHTML = bodyHtml;
+      document.getElementById('modalFooter').innerHTML = footerHtml;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('globalModal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      if (!container) return;
+      const colors = {
+        success: 'bg-emerald-800 text-white border-emerald-400',
+        warning: 'bg-amber-800 text-white border-amber-300',
+        info: 'bg-burgundy text-parchment border-liturgyGold'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-lg text-xs font-semibold transition-all ${colors[type] || colors.info}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 300);
+      }, 4000);
+    }
+
+    /* ==========================================================================
+     * 15. INISIALISASI APLIKASI
+     * ========================================================================== */
+    window.addEventListener('DOMContentLoaded', () => {
+      loadStateFromStorage();
+      if (!state.lastUpdateDate) {
+        state.lastUpdateDate = formatFullIndonesianDate(new Date());
+      }
+      updateBrandingUI();
+      renderNavigation();
+      renderActivePage();
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html>
