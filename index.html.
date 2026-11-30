@@ -845,9 +845,16 @@
       return v === '-' ? '' : v;
     }
 
-    function mapJadwalRows(rows) {
-      const headerIdx = detectHeaderRowIndex(rows, ['perayaan', 'lektor', 'pemazmur', 'misdinar']);
-      if (headerIdx === -1 || rows.length <= headerIdx + 1) return [];
+    function detectHeaderRowIndex(rows) {
+  if (!Array.isArray(rows)) return 0;
+  const keywords = ["no", "hari", "tanggal", "perayaan", "romo", "lektor", "pemazmur", "organis", "koor", "misdinar"];
+  for (let i = 0; i < Math.min(rows.length, 15); i++) {
+    const rowText = (rows[i] || []).join(" ").toLowerCase();
+    const matches = keywords.filter((kw) => rowText.includes(kw)).length;
+    if (matches >= 2) return i;
+  }
+  return 0;
+}
 
       const headers = rows[headerIdx].map(h => h.toLowerCase().trim());
       const findCol = (keywords, fallbackIdx = -1) => {
